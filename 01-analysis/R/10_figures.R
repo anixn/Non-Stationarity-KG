@@ -31,7 +31,7 @@ if (!exists("PROJ") || !exists("require_pkgs", mode = "function")) {
   source(file.path(.d, "00_config.R")); source(file.path(.d, "01_functions.R"))
 }
 require_pkgs(c("ggplot2", "dplyr", "tidyr", "patchwork", "scales", "maps",
-               "showtext", "sysfonts"))
+               "showtext", "sysfonts", "mgcv"))
 
 # ---- Figure standard: font ---------------------------------------------------
 # Register Roboto through sysfonts/showtext so every device (PNG and PDF)
@@ -174,45 +174,73 @@ map_base <- function() {
                         inherit.aes = FALSE)
 }
 
-# ---- Selection maps (manuscript Figs. 1 and 2) -----------------------------
-# Candidate catchments come from the 1-degree, 30-year selection list; the
-# analysed sample is the subset that passed calibration with >= 50 behavioural
-# parameter sets.
+# ---- Selection map (manuscript Fig. 1) --------------------------------------
+# Former Figs. 1 and 2 are merged into one map. All 332 candidates are shown:
+# circle size encodes catchment area and the symbol/fill encodes whether the
+# catchment passed calibration. A north arrow and a zebra scale bar complete
+# the map (the scale bar is in km; area remains in km^2 in the size legend).
 sel_f <- CATCHMENT_LIST
 sum_f <- file.path(DIR_CAL, "summary.csv")
 if (file.exists(sel_f)) {
   sel <- read_out(sel_f)
   analysed <- if (file.exists(sum_f)) read_out(sum_f)$gauge_id else character()
-  sel$status <- ifelse(sel$gauge_id %in% analysed, "Analysed", "Candidate only")
+  sel$status <- factor(ifelse(sel$gauge_id %in% analysed, "Analysed", "Candidate only"),
+                       levels = c("Analysed", "Candidate only"))
 
-  # Fig. 1: analysed catchments (green) with candidate-only catchments grey.
+  # Zebra scale bar: 500 km in four 125 km segments, drawn at bar_lat so that
+  # the degree-to-km conversion is correct for that latitude.
+  bar_lat <- 27.0
+  km_per_deg_lon <- 111.32 * cos(bar_lat * pi / 180)
+  seg_deg <- 125 / km_per_deg_lon
+  # Place the north arrow and scale bar offshore, west of the westernmost
+  # catchment, so they do not cover data points.
+  lon0 <- min(sel$gauge_lon) - 0.6
+  sb <- data.frame(
+    xmin = lon0 + (0:3) * seg_deg,
+    xmax = lon0 + (1:4) * seg_deg,
+    ymin = bar_lat, ymax = bar_lat + 0.45,
+    fill = c("black", "white", "black", "white")
+  )
+  # North arrow: north is up under coord_quickmap().
+  arrow <- data.frame(
+    x = lon0 + c(-0.45, 0.45, 0),
+    y = c(46.3, 46.3, 48.1)
+  )
+
   g <- ggplot2::ggplot(sel, ggplot2::aes(gauge_lon, gauge_lat)) +
     map_base() +
-    ggplot2::geom_point(ggplot2::aes(size = area, colour = status), alpha = 0.75) +
-    ggplot2::scale_size_continuous(range = c(0.4, 3), name = "Area (km\u00b2)") +
-    ggplot2::scale_colour_manual(values = PAL_STATUS, name = NULL) +
+    ggplot2::geom_point(ggplot2::aes(size = area, colour = status, shape = status),
+                        alpha = 0.85, stroke = 0.55) +
+    ggplot2::scale_size_continuous(range = c(0.45, 3.1),
+                                   breaks = c(5000, 10000, 15000, 20000),
+                                   name = "Area (km\u00b2)") +
+    ggplot2::scale_colour_manual(values = PAL_STATUS, name = "Sample") +
+    ggplot2::scale_shape_manual(values = c("Analysed" = 16,
+                                           "Candidate only" = 1),
+                                name = "Sample") +
+    ggplot2::geom_rect(data = sb,
+                       ggplot2::aes(xmin = xmin, xmax = xmax,
+                                    ymin = ymin, ymax = ymax, fill = fill),
+                       inherit.aes = FALSE, colour = "black",
+                       linewidth = 0.25, show.legend = FALSE) +
+    ggplot2::scale_fill_identity() +
+    ggplot2::annotate("text", x = lon0 + 2 * seg_deg,
+                      y = bar_lat - 0.65,
+                      label = "500 km",
+                      size = 8 / ggplot2::.pt, vjust = 1) +
+    ggplot2::geom_polygon(data = arrow,
+                          ggplot2::aes(x = x, y = y),
+                          inherit.aes = FALSE, fill = "black") +
+    ggplot2::annotate("text", x = lon0, y = 48.45,
+                      label = "N", size = 9 / ggplot2::.pt, fontface = "bold") +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
-                  title = sprintf("Analysed catchments: %d of %d candidates passed calibration",
+                  title = sprintf("Analysed catchments: %d of %d candidates retained",
                                   length(analysed), nrow(sel))) +
+    ggplot2::guides(size = ggplot2::guide_legend(
+      override.aes = list(shape = 16, colour = "grey35"))) +
     theme_publication()
-  save_fig(g, "FA_analysed_catchments", 100)
-
-  # Fig. 2: all candidates (blue circles) with the analysed sample (red crosses);
-  # shape and colour carry the same information so the map is readable without
-  # colour alone.
-  g2 <- ggplot2::ggplot(sel, ggplot2::aes(gauge_lon, gauge_lat, colour = status)) +
-    map_base() +
-    ggplot2::geom_point(ggplot2::aes(shape = status), size = 1.6, alpha = 0.85) +
-    ggplot2::scale_shape_manual(values = c("Analysed" = 4, "Candidate only" = 16),
-                                name = NULL) +
-    ggplot2::scale_colour_manual(values = PAL_SELECT, name = NULL) +
-    ggplot2::coord_quickmap() +
-    ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
-                  title = sprintf("Candidate catchments: %d selected, %d analysed",
-                                  nrow(sel), length(analysed))) +
-    theme_publication()
-  save_fig(g2, "FB_selection_map", 100)
+  save_fig(g, "FA_analysed_catchments", 105)
 }
 
 # ---- F1 Calibration performance (supplementary, two panels) ------------------
@@ -308,10 +336,11 @@ if (file.exists(kgf)) {
   save_fig(g, "F4_kg_baseline_map", 100)
 }
 
-# ---- F4b Delta-change KG map (manuscript Fig. 8, 12 panels) ------------------
-# Delta-change grid: precipitation multipliers 0.5/1.0/1.5 (delta P from
-# -50% to +50%) crossed with four warming levels, reclassified with the
-# Beck et al. (2023) scheme.
+# ---- F4b Delta-change KG map (manuscript Fig. 7, 12 panels) ------------------
+# Delta-change grid: four warming levels (rows) crossed with precipitation
+# multipliers 0.5/1.0/1.5 (columns), reclassified with the Beck et al. (2023)
+# scheme. The legend is placed below the grid so the 4 x 3 panels keep the full
+# text width.
 mapf <- file.path(DIR_KG, "kg_map_levels.csv")
 if (file.exists(mapf)) {
   m <- read_out(mapf)
@@ -323,18 +352,22 @@ if (file.exists(mapf)) {
   pal <- kg_palette(unique(c(m$class_future, m$class_baseline)))
   g <- ggplot2::ggplot(m, ggplot2::aes(lon, lat, colour = class_future)) +
     map_base() +
-    ggplot2::geom_point(size = 1.1, alpha = 0.9) +
+    ggplot2::geom_point(size = 1.15, alpha = 0.9) +
     ggplot2::scale_colour_manual(values = pal, name = "KG class") +
-    ggplot2::facet_grid(dp_lab ~ dt_lab) +
+    ggplot2::facet_grid(dt_lab ~ dp_lab) +
     ggplot2::scale_x_continuous(breaks = c(-120, -100, -80)) +
     ggplot2::scale_y_continuous(breaks = c(30, 40, 50)) +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
                   title = "Delta-change K\u00f6ppen\u2013Geiger classes (baseline 1981\u20132010)") +
+    ggplot2::guides(colour = ggplot2::guide_legend(
+      nrow = 2, byrow = TRUE, title.position = "top")) +
     theme_publication() +
-    ggplot2::theme(legend.position = "right",
+    ggplot2::theme(legend.position = "bottom",
+                   legend.direction = "horizontal",
+                   legend.box = "horizontal",
                    strip.text.y = ggplot2::element_text(angle = 0))
-  save_fig(g, "F4b_kg_delta_change_map", 95)
+  save_fig(g, "F4b_kg_delta_change_map", 125)
 }
 
 # ---- F5 KG scenario transition map (supplementary) ---------------------------
@@ -355,19 +388,40 @@ if (file.exists(trf) && file.exists(kgf)) {
   save_fig(g, "F5_kg_transition_map", 100)
 }
 
-# ---- F14 Prevalence surface (manuscript Fig. 9, two panels) ------------------
+# ---- F14 Prevalence surface (manuscript Fig. 8, two panels) ------------------
 # How the 121-cell scenario grid becomes a threshold: p3_mar is the fitted
 # probability that MAR sits in the most vulnerable class (C3) in each cell.
+# The 0.5 contour is computed from a binomial GAM fitted to the 121 cell
+# proportions (50 ensemble members per cell), so the line is smooth and stays on
+# the probability scale instead of following the jagged cell boundaries.
+smooth_surface <- function(d, n = 241) {
+  fit <- mgcv::gam(p3_mar ~ s(dp, dt, k = 8, bs = "ts"),
+                   data = d, family = binomial,
+                   weights = if ("n" %in% names(d)) d$n else rep(50, nrow(d)),
+                   method = "REML")
+  fdp <- seq(min(d$dp), max(d$dp), length.out = n)
+  fdt <- seq(min(d$dt), max(d$dt), length.out = n)
+  out <- expand.grid(dp = fdp, dt = fdt)
+  out$p3_mar <- stats::predict(fit, newdata = out, type = "response")
+  out
+}
 scf <- file.path(DIR_SCEN, "cells_all.csv")
 if (file.exists(scf)) {
   s <- read_out(scf)
   s <- s[s$gauge_id == "camels_06614800", ]
   if (nrow(s)) {
-    s$framework <- factor(s$framework, levels = c("SPF", "CZIPEF"))
+    s$framework <- factor(s$framework, levels = c("SPF", "CZIPEF"),
+                          labels = c("a.) SPF", "b.) CZIPEF"))
+    sf <- do.call(rbind, lapply(levels(s$framework), function(f) {
+      z <- smooth_surface(s[s$framework == f, ])
+      z$framework <- f
+      z
+    }))
+    sf$framework <- factor(sf$framework, levels = levels(s$framework))
     g <- ggplot2::ggplot(s, ggplot2::aes(dp, dt, fill = p3_mar)) +
       ggplot2::geom_tile() +
-      ggplot2::geom_contour(ggplot2::aes(z = p3_mar), breaks = 0.5,
-                            colour = "white", linewidth = 0.5) +
+      ggplot2::geom_contour(data = sf, ggplot2::aes(z = p3_mar),
+                            breaks = 0.5, colour = "white", linewidth = 0.65) +
       ggplot2::facet_wrap(~framework) +
       ggplot2::scale_fill_viridis_c(name = "P(class C3)", limits = c(0, 1),
                                     option = "viridis") +
@@ -378,8 +432,7 @@ if (file.exists(scf)) {
                     title = "Probability of the most vulnerable MAR class (catchment 06614800)") +
       theme_publication() +
       ggplot2::theme(legend.position = "right")
-    g <- panel_labels(g, s, "framework")
-    save_fig(g, "F14_prevalence_surface", 80)
+    save_fig(g, "F14_prevalence_surface", 82)
   }
 }
 
@@ -419,7 +472,7 @@ if (file.exists(rf)) {
   save_fig(g, "F7_rf_importance", 100)
 }
 
-# ---- F8 Threshold scatter (manuscript Fig. 11, three panels) -------------------
+# ---- F8 Threshold scatter (manuscript Fig. 10, three panels) -----------------
 ind_panel <- function(x) {
   x <- toupper(x)
   role <- INDICATOR_META$role[match(x, INDICATOR_META$indicator)]
@@ -431,6 +484,10 @@ cf <- file.path(DIR_THR, "comparison.csv")
 if (file.exists(cf)) {
   d <- read_out(cf); d <- d[is.finite(d$d_p), ]
   d$panel <- ind_panel(d$indicator)
+  # Panel tags live in the facet strips, outside the plotting area, so they
+  # cannot clip the data or the axis labels.
+  lv <- levels(d$panel)
+  levels(d$panel) <- paste0(letters[seq_along(lv)], ".) ", lv)
   g <- ggplot2::ggplot(d, ggplot2::aes(p_thr_iso_spf, p_thr_iso_czip)) +
     ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed",
                          linewidth = 0.5, colour = "#D7191C") +
@@ -442,34 +499,51 @@ if (file.exists(cf)) {
                   y = "CZIPEF \u0394P threshold\n(fraction of historical P)",
                   title = "Precipitation vulnerability thresholds by indicator") +
     theme_publication()
-  g <- panel_labels(g, d, "panel")
-  save_fig(g, "F8_threshold_scatter", 65)
+  save_fig(g, "F8_threshold_scatter", 68)
 }
 
-# ---- F9 Threshold difference map (manuscript Fig. 12, three panels) ------------
+# ---- F9 Threshold difference map (manuscript Fig. 11, three panels) -----------
+# 2 x 2 layout: three wider maps plus the collected legend in the fourth cell.
 if (file.exists(cf) && file.exists(kgf)) {
   d <- read_out(cf); d <- d[is.finite(d$d_p), ]
   d <- merge(d, read_out(kgf)[, c("gauge_id", "lat", "lon")], by = "gauge_id")
   d$panel <- ind_panel(d$indicator)
+  lv <- levels(d$panel)
+  levels(d$panel) <- paste0(letters[seq_along(lv)], ".) ", lv)
   d$direction <- ifelse(d$d_p > 0.005, "CZIPEF higher",
                         ifelse(d$d_p < -0.005, "CZIPEF lower", "No change"))
   d$direction <- factor(d$direction,
                         levels = c("CZIPEF higher", "CZIPEF lower", "No change"))
-  g <- ggplot2::ggplot(d, ggplot2::aes(lon, lat, colour = direction)) +
-    map_base() +
-    ggplot2::geom_point(size = 1.3, alpha = 0.9) +
-    ggplot2::facet_wrap(~panel, ncol = 3, drop = FALSE) +
-    ggplot2::scale_colour_manual(values = PAL_DIFF, name = NULL) +
-    ggplot2::coord_quickmap() +
-    ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
-                  title = "Direction of the SPF\u2013CZIPEF threshold difference") +
-    theme_publication() +
-    ggplot2::theme(legend.position = "bottom")
-  g <- panel_labels(g, d, "panel")
-  save_fig(g, "F9_threshold_difference_map", 65)
+
+  diff_map <- function(dd, ttl) {
+    ggplot2::ggplot(dd, ggplot2::aes(lon, lat, colour = direction)) +
+      map_base() +
+      ggplot2::geom_point(size = 1.5, alpha = 0.9) +
+      ggplot2::scale_colour_manual(values = PAL_DIFF, name = NULL) +
+      ggplot2::coord_quickmap() +
+      ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)") +
+      ggplot2::ggtitle(ttl) +
+      theme_publication() +
+      ggplot2::theme(plot.title = ggplot2::element_text(size = 10, hjust = 0.5),
+                     legend.position = "right",
+                     plot.margin = ggplot2::margin(8, 4, 4, 4))
+  }
+  p1 <- diff_map(d[d$panel == levels(d$panel)[1], ], levels(d$panel)[1])
+  p2 <- diff_map(d[d$panel == levels(d$panel)[2], ], levels(d$panel)[2])
+  p3 <- diff_map(d[d$panel == levels(d$panel)[3], ], levels(d$panel)[3])
+  g <- (p1 + p2 + p3 + patchwork::guide_area()) +
+    patchwork::plot_layout(ncol = 2, guides = "collect",
+                           axes = "collect", axis_titles = "collect") +
+    patchwork::plot_annotation(
+      title = "Direction of the SPF\u2013CZIPEF threshold difference",
+      theme = ggplot2::theme(plot.title = ggplot2::element_text(size = 10,
+                                                                hjust = 0)))
+  save_fig(g, "F9_threshold_difference_map", 125)
 }
 
-# ---- F8b Threshold map, SPF vs CZIPEF (manuscript Fig. 10, two panels) ---------
+# ---- F8b Threshold map, SPF vs CZIPEF (manuscript Fig. 9, two panels) ---------
+# Panel tags are placed in the facet strips (outside the map) and the colourbar
+# runs horizontally below the two panels to give both maps the full width.
 if (file.exists(cf) && file.exists(kgf)) {
   d <- read_out(cf)
   d <- d[tolower(d$indicator) == tolower(PRIMARY_INDICATOR), ]
@@ -481,25 +555,31 @@ if (file.exists(cf) && file.exists(kgf)) {
                p_threshold = d$p_thr_iso_czip)
   )
   long <- long[is.finite(long$p_threshold), ]
-  long$framework <- factor(long$framework, levels = c("SPF", "CZIPEF"))
+  long$framework <- factor(long$framework, levels = c("SPF", "CZIPEF"),
+                           labels = c("a.) SPF", "b.) CZIPEF"))
   if (nrow(long)) {
     g <- ggplot2::ggplot(long, ggplot2::aes(lon, lat, colour = p_threshold)) +
       map_base() +
-      ggplot2::geom_point(size = 1.4, alpha = 0.9) +
+      ggplot2::geom_point(size = 1.5, alpha = 0.9) +
       ggplot2::scale_colour_viridis_c(
-        name = "Precipitation\nthreshold (\u2212)", limits = c(0.4, 1),
-        option = "viridis") +
+        name = "Precipitation threshold (\u2212)", limits = c(0.4, 1),
+        option = "viridis",
+        guide = ggplot2::guide_colourbar(
+          direction = "horizontal", title.position = "top",
+          barwidth = grid::unit(80, "mm"), barheight = grid::unit(4, "mm"))) +
       ggplot2::facet_wrap(~framework, ncol = 2) +
       ggplot2::coord_quickmap() +
       ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
                     title = "Precipitation vulnerability thresholds for MAR") +
-      theme_publication()
-    g <- panel_labels(g, long, "framework")
-    save_fig(g, "F8b_threshold_map", 70)
+      theme_publication() +
+      ggplot2::theme(legend.position = "bottom",
+                     legend.direction = "horizontal",
+                     legend.box = "horizontal")
+    save_fig(g, "F8b_threshold_map", 88)
   }
 }
 
-# ---- F10 Sensitivity (manuscript Fig. 14, six panels) ---------------------------
+# ---- F10 Sensitivity (manuscript Fig. 13, six panels) --------------------------
 prcc_files <- list.files(DIR_SENS, pattern = "^prcc_.*csv$", full.names = TRUE)
 sob_files  <- list.files(DIR_SENS, pattern = "^sobol_.*csv$", full.names = TRUE)
 if (length(prcc_files)) {
@@ -515,22 +595,31 @@ if (length(prcc_files)) {
   } else d <- pr
   d$metric <- toupper(d$metric)
 
-  # Main figure: MAR, the primary indicator.
+  # Main figure: MAR, the primary indicator. Grouped horizontal bars are easier
+  # to compare than three overplotted dots per parameter, especially at the
+  # printed panel width.
   dm <- d[d$metric == PRIMARY_INDICATOR, , drop = FALSE]
   if (nrow(dm)) {
     dm$kg_class <- factor(dm$kg_class, levels = sort(unique(dm$kg_class)))
-    g <- ggplot2::ggplot(dm, ggplot2::aes(value, parameter, colour = method)) +
-      ggplot2::geom_vline(xintercept = 0, linewidth = 0.4, colour = "grey60") +
-      ggplot2::geom_point(position = ggplot2::position_dodge(width = 0.5),
-                          size = 1.6) +
-      ggplot2::facet_wrap(~kg_class, ncol = 3) +
-      ggplot2::scale_colour_manual(values = PAL_METHOD, name = "Method") +
-      ggplot2::scale_x_continuous(breaks = c(-0.5, 0, 0.5)) +
+    dm$parameter <- factor(dm$parameter, levels = rev(PAR_NAMES))
+    dm$method <- factor(dm$method, levels = names(PAL_METHOD))
+    g <- ggplot2::ggplot(dm, ggplot2::aes(value, parameter, fill = method)) +
+      ggplot2::geom_vline(xintercept = 0, linewidth = 0.4, colour = "grey55") +
+      ggplot2::geom_col(position = ggplot2::position_dodge2(width = 0.8,
+                                                            preserve = "single"),
+                        width = 0.72, colour = NA) +
+      ggplot2::facet_wrap(~kg_class, ncol = 2) +
+      ggplot2::scale_fill_manual(values = PAL_METHOD, name = "Method") +
+      ggplot2::scale_x_continuous(limits = c(-1, 1),
+                                  breaks = c(-0.5, 0, 0.5)) +
       ggplot2::labs(x = "Sensitivity index (dimensionless)", y = "HBV parameter",
                     title = "Parameter sensitivity of MAR by climate zone") +
       theme_publication() +
-      ggplot2::theme(legend.position = "bottom")
-    save_fig(g, "F10_sensitivity", 110)
+      ggplot2::theme(legend.position = "bottom",
+                     panel.grid.major.x = ggplot2::element_line(linewidth = 0.3,
+                                                                colour = "grey88"),
+                     panel.grid.major.y = ggplot2::element_blank())
+    save_fig(g, "F10_sensitivity", 175)
   }
 
   # Supplementary figure: LFI and MAMF.

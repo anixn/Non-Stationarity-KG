@@ -1,88 +1,45 @@
-# Research Toolkit
+# Research Workflow Toolkit
 
-A small set of plain-language standards for running computational research
-projects reproducibly. Written for a researcher, not a software developer.
+A small, rule-based workflow for reproducible computational research. It is
+written for researchers, not software teams, and works with R, Python, MATLAB,
+or another scripted workflow.
 
-**Last updated:** 2026-11-28
+**Toolkit version:** 3.0 — 2026-11-28
 
----
+## Document map
 
-## Start here
+Each rule has one home. Read only what the task needs.
 
-| If you want to… | Open |
+| Need | Document |
 |---|---|
-| Understand how a project is organised, run, and reported | [`working_file.md`](working_file.md) |
-| Know where a file or folder belongs, and what to name it | [`research_file_and_folder_standard.md`](research_file_and_folder_standard.md) |
-| Make, describe, or modify a figure | [`scientific_figure_standard.md`](scientific_figure_standard.md) |
-| Create the figure register for a project | [`figure_spec_template.md`](figure_spec_template.md) |
-| Report what happened after a run | [`run_summary_template.md`](run_summary_template.md) |
-| Write the plain-language project status | [`project_status_template.md`](project_status_template.md) |
+| Set up, run, document, or hand over a project | [WORKFLOW.md](WORKFLOW.md) |
+| Create, change, export, or check a figure | [FIGURES.md](FIGURES.md) |
+| Build the optional local dashboard | [DASHBOARD_RULE.md](DASHBOARD_RULE.md) |
 
----
+The project templates are embedded in
+[WORKFLOW.md — Templates](WORKFLOW.md#templates) and
+[FIGURES.md — Template](FIGURES.md#template), so there are no separate template
+files to maintain.
 
-## The workflow in one page
+`dashboard_template.html` and `update_dashboard.py` support the optional
+dashboard. They are not required for a reproducible project.
 
-```text
- DEFINE        question, objectives, hypotheses
-    │          → 00_project-info/
- ACQUIRE       raw data, untouched
-    │          → 01_data/raw/  + data inventory
- PREPARE       cleaned, documented data
-    │          → 01_data/processed/
- ANALYSE       numbered scripts, one config file
-    │          → 02_scripts/  → 03_results/
- VALIDATE      independent data, no leakage
-    │          → validation tables
- VISUALISE     figure script + shared theme + FIGURES.md
-    │          → 04_figures/publication/
- WRITE         manuscript, tables, SI
-    │          → 05_documents/
- ARCHIVE       frozen, documented, reproducible
-               → 07_archive/
-```
+## Use in a project
 
-After **every run**, write the five-question summary in `RUN_SUMMARY.md`:
-what ran, did it finish, what changed, what the numbers say, what next.
-At the end of every session, update `PROJECT_STATUS.md`.
+1. Follow [WORKFLOW.md](WORKFLOW.md) rules R1–R10 and create only the folders
+   your first real files need.
+2. Create the live project records from the embedded templates.
+3. Record the toolkit version in the project README. Keep one frozen toolkit
+   copy in `00_project-info/standards/` **or** link a tagged release; do not
+   maintain both as separate sources of truth.
 
----
+Existing projects keep their working layout. Document the mapping in the
+project README instead of moving files only to match this toolkit.
 
-## The three rules
+## Toolkit maintenance
 
-1. **One project, one entry point, one config, one output root.**
-2. **Raw data is read-only; every figure comes from a script.**
-3. **A run without a written summary did not happen.**
-
----
-
-## Figure element sizes — quick card
-
-Final printed sizes, measured at 100 % scale. Full rules in
-[`scientific_figure_standard.md`](scientific_figure_standard.md) §1.
-
-| Element | Recommended | Default |
-|---|---|---|
-| Axis titles | 9–10 pt | 10 pt |
-| Axis tick labels | 8–9 pt | 9 pt |
-| Figure legends | 8–9 pt | 9 pt |
-| Panel labels — a), b), c) | 10–11 pt, bold | 11 pt bold |
-| Annotations inside plots | 8–9 pt | 9 pt |
-| Inset text | 7–8 pt | 8 pt |
-| Map labels | 8–9 pt | 9 pt |
-| Colorbar labels | 8–9 pt | 9 pt |
-
-Never below 7 pt. At most three main sizes per figure. Design at final size
-(160 mm for A4 with 2.5 cm margins), never shrink afterwards.
-
----
-
-## How the standards are used in a project
-
-Copy the whole toolkit into `00_project-info/standards/` at project start and
-keep that copy frozen. The live toolkit may improve; the project copy records
-what the project actually followed. If a project later adopts a newer standard,
-copy it in deliberately and note the date in `PROJECT_STATUS.md`.
-
-Existing projects with a working layout are **not reorganised**. Record the
-mapping in `00_project-info/project_structure.md` (see the
-`202505_Non_Stationarity_KG` example).
+- Change a rule only in its owning document.
+- Update cross-references and the version when behaviour changes.
+- Remove superseded documents rather than keeping parallel standards.
+- Keep examples only when they explain a rule that cannot be stated clearly
+  in one sentence.

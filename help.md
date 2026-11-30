@@ -49,7 +49,7 @@
 **What to highlight everywhere (abstract, cover letter, visual abstract):**
 - The **72% / 38-34-28** decomposition and "median difference is zero".
 - "Stationarity cannot be treated as a neutral simplification."
-- The **zone-conditioned parameter pool + copula resampler** as the methodological novelty (centrepiece Fig. 7).
+- The **zone-conditioned parameter pool + copula resampler** as the methodological novelty (centrepiece Fig. 6).
 - The **fallback rule** (scenarios whose destination class has no pool keep baseline sets and are excluded) — reviewers like explicit safeguards.
 - "A transparent, reproducible **first step**" framing (deliberately not "new paradigm").
 
@@ -71,7 +71,7 @@
 | Paired thresholds (MAR) | n = 217 | T7/T8 |
 | Decomposition | 83 higher (38.2%) / 74 lower (34.1%) / 60 equal (27.6%) | T8 |
 | Median difference / binomial p | 0 / 0.52 | T8 |
-| SPF–CZIPEF regression (MAR) | y = 0.505 + 0.309x, R² = 0.138 | T8, Fig. 11 |
+| SPF–CZIPEF regression (MAR) | y = 0.505 + 0.309x, R² = 0.138 | T8, Fig. 10 |
 | LFI / MAMF paired thresholds | 41 (2/17/22) / 17 (3/4/10) | T8, Figs 11–12 |
 | Identifiable P-thresholds | MAR 100/97.7%; LFI 25.7/23.9%; MAMF 9.9/11.7% | T7b |
 | Identifiable T-threshold (MAR) | 6.8% SPF / 2.3% CZIPEF | T7b |
@@ -79,7 +79,7 @@
 | ΔR² adding zone (significant) | 0.06–0.09 for beta, LP, TT, k2, PERC (p < 0.01) | T6 |
 | Sobol first-order (BSk, MAR) | FC 0.64, beta 0.33, LP 0.12 | §4, T9 |
 | Ensemble CV (MAR / MAMF / LFI) | 5–11% / 16–142% / 50–228% | Fig. S9 |
-| Example catchment 06614800 | P-threshold 0.67 SPF vs 0.70 CZIPEF; T-threshold 3.9 °C; 25/121 vs 43/121 cells ≥ 0.5 | Fig. 9 |
+| Example catchment 06614800 | P-threshold 0.67 SPF vs 0.70 CZIPEF; T-threshold 3.9 °C; 25/121 vs 43/121 cells ≥ 0.5 | Fig. 8 |
 
 **Do not invent numbers** — pull from this table or regenerate with `Rscript 01-analysis/R/run_all.R` (`TSFT_STAGES` to restrict).
 
@@ -89,20 +89,19 @@
 
 | Fig | Content | File | Caption status |
 |---|---|---|---|
-| 1 | Analysed catchments (green) vs candidate-only (grey); dot size = area | `02-outputs/revision/figures/FA_analysed_catchments.pdf` | v002 28 Nov 2026 |
-| 2 | Red cross = 222 analysed, blue circle = 110 candidate-only | `02-outputs/revision/figures/FB_selection_map.pdf` | v002 |
-| 3 | Bottom-up framework workflow | `02-outputs/revision/figures/fig3_framework.pdf` (mmd) | v001 |
-| 4 | HBV structure + governing equations (incl. fixed CFR, CWH, SP) | `02-outputs/revision/figures/fig4_hbv.pdf` (mmd) | v001 |
-| 5 | Monte-Carlo calibration loop | `02-outputs/revision/figures/fig5_calibration.pdf` (mmd) | v001 |
-| 6 | Threshold estimation + CART cross-check workflow (NOT a tree plot) | `02-outputs/revision/figures/fig6_cart_crosscheck.pdf` (mmd) | v001 |
-| 7 | KG-zone-conditioned parameter evolution (centrepiece), two panels | `02-outputs/revision/figures/fig7_kg_parameter.pdf` (mmd) | v002 28 Nov 2026 |
-| 8 | Delta-change KG map, 3 ΔP rows × 4 ΔT columns | `02-outputs/revision/figures/F4b_kg_delta_change_map.pdf` | v002 |
-| 9 | P(class 3) surface, catchment 06614800, SPF vs CZIPEF | `02-outputs/revision/figures/F14_prevalence_surface.pdf` | v002 |
-| 10 | Precipitation threshold maps, SPF vs CZIPEF (MAR) | `02-outputs/revision/figures/F8b_threshold_map.pdf` | v002 |
-| 11 | Threshold scatter, **3 panels** (MAR/LFI/MAMF) | `02-outputs/revision/figures/F8_threshold_scatter.pdf` | v002 |
-| 12 | Direction of difference, **3 panels** (MAR/LFI/MAMF) | `02-outputs/revision/figures/F9_threshold_difference_map.pdf` | v002 |
-| 13 | Parameter CDFs by KG class (12 classes; 4 step-like) | `02-outputs/revision/figures/F13_parameter_cdf.pdf` | v002 |
-| 14 | PRCC + Sobol for MAR, six representative catchments | `02-outputs/revision/figures/F10_sensitivity.pdf` | v002 |
+| 1 | Analysed catchments (green filled) vs candidate-only (open grey); dot size = area; north arrow + 500 km zebra scale bar | `02-outputs/revision/figures/FA_analysed_catchments.pdf` | v003 29 Nov 2026 |
+| 2 | Bottom-up framework workflow (colour legend added) | `02-outputs/revision/figures/fig3_framework.pdf` (mmd) | v002 29 Nov 2026 |
+| 3 | HBV structure + governing equations (incl. fixed CFR, CWH, SP) | `02-outputs/revision/figures/fig4_hbv.pdf` (mmd) | v001 |
+| 4 | Monte-Carlo calibration loop (proper Q_sim / Q_obs subscripts) | `02-outputs/revision/figures/fig5_calibration.pdf` (mmd) | v002 29 Nov 2026 |
+| 5 | Threshold estimation + CART cross-check workflow (NOT a tree plot) | `02-outputs/revision/figures/fig6_cart_crosscheck.pdf` (mmd) | v001 |
+| 6 | KG-zone-conditioned parameter evolution (centrepiece), two panels | `02-outputs/revision/figures/fig7_kg_parameter.pdf` (mmd) | v002 29 Nov 2026 |
+| 7 | Delta-change KG map, 4 ΔT rows × 3 ΔP columns, legend below | `02-outputs/revision/figures/F4b_kg_delta_change_map.pdf` | v003 29 Nov 2026 |
+| 8 | P(class 3) surface, catchment 06614800, SPF vs CZIPEF (smoothed contour) | `02-outputs/revision/figures/F14_prevalence_surface.pdf` | v003 29 Nov 2026 |
+| 9 | Precipitation threshold maps, SPF vs CZIPEF (MAR), horizontal colourbar | `02-outputs/revision/figures/F8b_threshold_map.pdf` | v003 29 Nov 2026 |
+| 10 | Threshold scatter, **3 panels** (MAR/LFI/MAMF) | `02-outputs/revision/figures/F8_threshold_scatter.pdf` | v003 29 Nov 2026 |
+| 11 | Direction of difference, **3 panels** (MAR/LFI/MAMF), 2×2 layout | `02-outputs/revision/figures/F9_threshold_difference_map.pdf` | v003 29 Nov 2026 |
+| 12 | Parameter CDFs by KG class (12 classes; 4 step-like) | `02-outputs/revision/figures/F13_parameter_cdf.pdf` | v002 |
+| 13 | PRCC + Sobol for MAR, six representative catchments (grouped bars) | `02-outputs/revision/figures/F10_sensitivity.pdf` | v003 29 Nov 2026 |
 | S1–S10 | calibration, split-sample, drift, KG maps, variance partition, RF, LFI/MAMF sensitivity, uncertainty, identifiability | `02-outputs/revision/figures/F*.pdf` | v002 |
 
 | Table | Content |

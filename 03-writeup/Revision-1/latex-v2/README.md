@@ -14,13 +14,13 @@ sharpened three-way gap statement verified against a Web of Science search
 ```powershell
 # from the repository root D:\Research\202505_Non_Stationarity_KG
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
-# bibtex must run with latex-v2 as working directory (paths in the tex are repo-relative)
-cd 03-writeup/Revision-1/latex-v2; bibtex manuscript; cd ..\..\..
+# bibtex resolves the repo-relative \bibdata path, so run it from the repo root
+bibtex 03-writeup/Revision-1/latex-v2/manuscript
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
 ```
 
-Output: `manuscript.pdf` (50 pages, 2026-11-28). All citations resolve;
+Output: `manuscript.pdf` (53 pages, 2026-11-29). All citations resolve;
 bibtex warnings are cosmetic (three entries have no `journal` field: IPCC report, rpart
 manual, Wilby & Dessai chapter).
 
@@ -33,8 +33,8 @@ manual, Wilby & Dessai chapter).
 | `tables/` | booktabs tables generated from `02-outputs/revision/tables/` |
 | `figure-spec/` | conceptual `.mmd` + `.svg` sources and `TYPOGRAPHY_SPEC.md`; the live register is the repo-root `FIGURES.md` |
 
-All 24 figure includes read the vector PDFs directly from
-`02-outputs/revision/figures/` (main Figs. 1–14 and SI Figs. S1–S10). The
+All 26 figure includes read the vector PDFs directly from
+`02-outputs/revision/figures/` (main Figs. 1–16 and SI Figs. S1–S10). The
 old `media/media/` and `si/` copies were removed on 2026-11-28 so there is
 one figure source, not three.
 
@@ -69,7 +69,7 @@ one figure source, not three.
 - All figures rebuilt to the v2 element table on 2026-11-28 (axis 10 pt,
   ticks/legends 9 pt, panel labels 11 pt bold); Fig. 7 re-laid out as two
   panels so it fits one page at 160 × 134 mm.
-- All 24 figure includes are vector PDFs read from
+- All 26 figure includes are vector PDFs read from
   `02-outputs/revision/figures/`; no duplicate copies in the LaTeX tree.
 - Next: optional switch from `apalike` to a journal-specific style at
   submission; the old Journal of Hydrology submission

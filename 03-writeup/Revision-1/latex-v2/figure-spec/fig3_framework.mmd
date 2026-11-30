@@ -1,8 +1,9 @@
+%% Colour legend added in the exported SVG (fig3_framework.svg).
 flowchart TB
   subgraph SA["a.) Climate scenarios and hydrological response"]
     direction TB
     A["Timeseries<br/>Precipitation (P)<br/>Temperature (T)"] --> B["Scenario grid<br/>T* = T_HIST + Δt<br/>P* = P_HIST × Δp"]
-    C["Behavioural<br/>parameter sets (θ_x)"] --> D["Hydrological model<br/>(HBV)"]
+    C["Behavioural<br/>parameter sets (θ<sub>x</sub>)"] --> D["Hydrological model<br/>(HBV)"]
     B --> D
     D --> E["Streamflow"]
   end

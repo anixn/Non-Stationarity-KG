@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph ROW["Validation workflow"]
+    direction LR
+    A["Inputs<br/>222 catchments<br/>1981-2010<br/>P, T, Q, KG"]
+    B["A. Hindcast<br/>calibrate 1981-1995<br/>1996-2010 windows<br/>ΔP, ΔT, reclassify<br/>SPF / CZIPEF / variants"]
+    C["B. Thresholds<br/>observed MAR, LFI, MAMF<br/>fit response to P and T<br/>ΔP at ΔT = 0"]
+    D["C. Synthesis<br/>SPF under-reporting<br/>conditional correction<br/>report the range"]
+    A --> B --> C --> D
+  end
+
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef valid fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+  classDef decision fill:#fdf1e0,stroke:#a6611a,color:#4a2c07
+  class A data
+  class B model
+  class C valid
+  class D decision

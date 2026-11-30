@@ -28,11 +28,15 @@ register: [`FIGURES.md`](FIGURES.md).
 │   └───📁 reference          ← two legacy files used for the CART cross-check
 │
 ├───📁 03-writeup
-│   ├───📁 Revision-1         ← manuscript (docx), tables, SI, responses, LaTeX build
+│   ├───📁 Revision-1         ← manuscript, review docs, notes, bibliography, LaTeX build
 │   │   ├───📁 latex-v2       ← ★ current build: real BibTeX, prior-art update,
 │   │   │   │                     synced captions (manuscript.pdf, 50 pp)
-│   │   │   └───📁 figure-spec ← conceptual .mmd/.svg sources + TYPOGRAPHY_SPEC
-│   │   └───📝 KG_Bibliography.bib
+│   │   │   │   ├───📁 figure-spec ← conceptual .mmd/.svg sources + TYPOGRAPHY_SPEC
+│   │   │   │   └───📁 tables      ← booktabs sources for the result tables
+│   │   ├───📁 manuscript     ← R1 docx, Tables-R1, SI figures, cover letter
+│   │   ├───📁 review         ← reviewer comments, response notes, edit list
+│   │   ├───📁 notes          ← diagnosis, pipeline guide, KG-map decisions
+│   │   └───📁 bib            ← KG_Bibliography.bib (source; latex-v2/references.bib is the build copy)
 │   ├───📁 prior-art          ← WOS search corpus + literature-gap notes
 │   └───📝 …
 │
@@ -55,9 +59,9 @@ register: [`FIGURES.md`](FIGURES.md).
   number cheat-sheet, figure/table map, terminology rules.
 - Pipeline manual: [`01-analysis/R/README.md`](01-analysis/R/README.md)
 - Current LaTeX build: [`03-writeup/Revision-1/latex-v2/README.md`](03-writeup/Revision-1/latex-v2/README.md)
-- Manuscript edit log: [`03-writeup/Revision-1/Manuscript-Edit-List.md`](03-writeup/Revision-1/Manuscript-Edit-List.md)
-- Response notes: [`03-writeup/Revision-1/Response-to-Reviewers-Notes.md`](03-writeup/Revision-1/Response-to-Reviewers-Notes.md)
-- Indicator and KG-map decisions: [`03-writeup/Revision-1/Indicator-and-KG-Map-Decisions.md`](03-writeup/Revision-1/Indicator-and-KG-Map-Decisions.md)
+- Manuscript edit log: [`03-writeup/Revision-1/review/Manuscript-Edit-List.md`](03-writeup/Revision-1/review/Manuscript-Edit-List.md)
+- Response notes: [`03-writeup/Revision-1/review/Response-to-Reviewers-Notes.md`](03-writeup/Revision-1/review/Response-to-Reviewers-Notes.md)
+- Indicator and KG-map decisions: [`03-writeup/Revision-1/notes/Indicator-and-KG-Map-Decisions.md`](03-writeup/Revision-1/notes/Indicator-and-KG-Map-Decisions.md)
 - Prior-art gap analysis: [`03-writeup/prior-art/LITERATURE_GAP_UPDATE.md`](03-writeup/prior-art/LITERATURE_GAP_UPDATE.md)
 
 ## Run

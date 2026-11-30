@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Research Workspace</title>
+  <style>
+    @font-face {
+      font-family: "OpenMono";
+      src: url("data:font/woff2;base64,__FONT_REGULAR__") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "OpenMono";
+      src: url("data:font/woff2;base64,__FONT_BOLD__") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #f6f1e9;
+      --surface: #fffdf8;
+      --surface-soft: #f2ece2;
+      --surface-quiet: #faf6ef;
+      --text: #332b24;
+      --muted: #695b4d;
+      --faint: #7d6e5e;
+      --line: #d9cbb9;
+      --line-strong: #c5b399;
+      --brown: #7c5433;
+      --brown-soft: #eee0d1;
+      --sage: #789782;
+      --sand: #bd9260;
+      --clay: #af705a;
+      --warning: #916326;
+      --shadow: 0 8px 28px rgba(87, 67, 45, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "OpenMono", Consolas, "Courier New", monospace;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    ::selection { background: #e8d5bf; }
+    :focus-visible { outline: 3px solid var(--brown); outline-offset: 3px; }
+
+    .page { width: min(1280px, calc(100% - 48px)); margin: 0 auto; padding: 30px 0 36px; }
+    .site-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 26px; margin-bottom: 22px; }
+    .eyebrow { margin-bottom: 8px; color: var(--brown); font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -.045em; }
+    .subtitle { margin-top: 8px; color: var(--muted); font-size: 15px; }
+    h2 { font-size: 19px; line-height: 1.35; letter-spacing: -.025em; }
+    h3 { font-size: 15px; line-height: 1.45; }
+    .header-meta { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 9px; color: var(--muted); font-size: 13px; text-align: right; }
+    .section-nav { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .section-nav a { padding: 7px 11px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,253,248,.6); color: var(--muted); font-size: 13px; }
+    .section-nav a:hover { border-color: var(--line-strong); background: var(--surface); color: var(--brown); }
+
+    .panel { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+    .panel-pad { padding: 23px 25px; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .section-subtitle { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .badge { display: inline-flex; min-height: 29px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--muted); font-size: 13px; line-height: 1.2; white-space: nowrap; }
+    .badge.warning { border-color: #ddc7a7; background: #f7eddd; color: var(--warning); }
+    .badge.complete { border-color: #c4d3c7; background: #edf3ee; color: #506b57; }
+    .badge.documented { border-color: #d3c9df; background: #f1edf6; color: #6c5b82; }
+    .badge.pending { border-color: #ddc7a7; background: #faf1e3; color: var(--warning); }
+
+    .hero { display: grid; grid-template-columns: 1.45fr .55fr; gap: 0; margin-bottom: 16px; overflow: hidden; }
+    .hero-main { padding: 25px 27px; }
+    .hero-side { padding: 25px 27px; border-left: 1px solid var(--line); background: var(--surface-quiet); }
+    .question { margin-top: 13px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .summary { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+    .objective-list { display: grid; gap: 9px; margin-top: 15px; }
+    .objective-list li { position: relative; padding-left: 20px; color: var(--muted); font-size: 15px; }
+    .objective-list li::before { position: absolute; top: .72em; left: 0; width: 6px; height: 6px; border-radius: 2px; background: var(--brown); content: ""; }
+    .status-copy { margin-top: 13px; font-size: 16px; font-weight: 700; line-height: 1.55; }
+    .status-detail { display: grid; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 13px; }
+    .status-detail strong { color: var(--text); }
+    .status-notes { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .status-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; overflow: hidden; }
+    .stat { min-width: 0; padding: 18px 19px; border-left: 1px solid var(--line); }
+    .stat:first-child { border-left: 0; }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value { margin-top: 7px; font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.05em; }
+    .stat-note { margin-top: 6px; color: var(--faint); font-size: 12px; }
+
+    .structure-panel { margin-bottom: 16px; }
+    .folder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 17px; }
+    .folder-card { min-width: 0; padding: 17px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-quiet); }
+    .folder-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .folder-path { color: var(--brown); font-size: 14px; font-weight: 700; }
+    .folder-count { color: var(--faint); font-size: 12px; white-space: nowrap; }
+    .folder-card p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .folder-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .folder-links a { color: var(--brown); font-size: 12px; }
+    .folder-links a:hover { text-decoration: underline; }
+
+    .status-panel { margin-bottom: 16px; overflow: hidden; }
+    .status-content { display: grid; grid-template-columns: 1.1fr .9fr; gap: 0; }
+    .status-main { padding: 23px 25px; }
+    .status-side { padding: 23px 25px; border-left: 1px solid var(--line); background: var(--surface-quiet); }
+    .table-wrap { overflow: auto; max-height: 390px; }
+    table { width: 100%; border-collapse: collapse; }
+    .stage-table { min-width: 560px; margin-top: 14px; }
+    th { padding: 10px 12px; border-bottom: 1px solid var(--line-strong); background: #f5efe6; color: var(--muted); font-size: 12px; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+    td { padding: 11px 12px; border-bottom: 1px solid #eee6da; color: var(--muted); font-size: 14px; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fcf9f3; }
+    .stage-name { color: var(--text); font-weight: 700; }
+    .status-summary { color: var(--muted); font-size: 15px; }
+    .status-summary strong { color: var(--text); }
+    .status-list { display: grid; gap: 9px; margin-top: 14px; }
+    .status-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .status-item:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    .findings-panel { margin-bottom: 16px; }
+    .finding-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 17px; }
+    .highlight { padding: 16px 17px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-quiet); }
+    .highlight-value { color: var(--brown); font-size: 27px; font-weight: 700; line-height: 1.15; letter-spacing: -.04em; }
+    .highlight-label { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .clean-list { display: grid; gap: 9px; margin-top: 15px; }
+    .clean-list li { position: relative; padding-left: 19px; color: var(--muted); font-size: 14px; }
+    .clean-list li::before { position: absolute; top: .72em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); content: ""; }
+
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .quick-link { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; overflow: hidden; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-quiet); color: var(--brown); font-size: 13px; }
+    .quick-link:hover { background: var(--brown-soft); }
+    .quick-link code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 17px 2px 0; color: var(--faint); font-size: 12px; }
+    footer code { color: var(--muted); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 99px; background: #d8cbb9; background-clip: padding-box; }
+
+    @media (max-width: 980px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat:nth-child(3) { border-left: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .status-content { grid-template-columns: 1fr; }
+      .status-side { border-top: 1px solid var(--line); border-left: 0; }
+    }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 1280px); padding-top: 22px; }
+      .site-header { flex-direction: column; gap: 12px; }
+      .header-meta { align-items: flex-start; text-align: left; }
+      .hero, .folder-grid { grid-template-columns: 1fr; }
+      .hero-side { border-top: 1px solid var(--line); border-left: 0; }
+      .finding-highlights { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 6px; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 20px, 1280px); }
+      .panel-pad, .hero-main, .hero-side, .status-main, .status-side { padding: 19px; }
+      .section-head { flex-direction: column; gap: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      body { background: white; }
+      .page { width: 100%; padding: 0; }
+      .panel { break-inside: avoid; box-shadow: none; }
+      .section-nav { display: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .stage-table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div>
+        <div class="eyebrow">Research workspace</div>
+        <h1 id="projectTitle"></h1>
+        <p class="subtitle" id="projectSubtitle"></p>
+      </div>
+      <div class="header-meta">
+        <span>Generated <time id="generatedAt"></time></span>
+        <span class="badge warning" id="statusBadge"></span>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Dashboard sections">
+      <a href="#overview">Overview</a>
+      <a href="#structure">Structure</a>
+      <a href="#status">Status</a>
+      <a href="#findings">Key findings</a>
+      <a href="#documents">Key documents</a>
+    </nav>
+
+    <main>
+      <section class="panel hero" id="overview" aria-labelledby="questionTitle">
+        <div class="hero-main">
+          <h2 id="questionTitle">Research question &amp; objectives</h2>
+          <p class="question" id="researchQuestion"></p>
+          <p class="summary" id="projectSummary"></p>
+          <ul class="objective-list" id="objectives"></ul>
+        </div>
+        <div class="hero-side">
+          <h2>Current status</h2>
+          <p class="status-copy" id="currentStatus"></p>
+          <div class="status-detail" id="statusDetails"></div>
+          <div class="status-notes" id="statusNotes"></div>
+        </div>
+      </section>
+
+      <section class="panel stats" id="summaryStats" aria-label="Project summary"></section>
+
+      <section class="panel panel-pad structure-panel" id="structure" aria-labelledby="structureTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="structureTitle">Folder structure — key points</h2>
+            <p class="section-subtitle">Only the main working areas are shown; the existing project structure is preserved.</p>
+          </div>
+        </div>
+        <div class="folder-grid" id="folderGrid"></div>
+      </section>
+
+      <section class="panel status-panel" id="status" aria-labelledby="statusTitle">
+        <div class="panel-pad">
+          <div class="section-head">
+            <div>
+              <h2 id="statusTitle">Research status</h2>
+              <p class="section-subtitle">Standing status from PROJECT_STATUS.md</p>
+            </div>
+          </div>
+        </div>
+        <div class="status-content">
+          <div class="status-main">
+            <div class="table-wrap">
+              <table class="stage-table">
+                <thead><tr><th>Stage</th><th>Status</th></tr></thead>
+                <tbody id="stageBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="status-side">
+            <h3>What this means</h3>
+            <p class="status-summary" id="statusSummary"></p>
+            <div class="status-list" id="statusList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-pad findings-panel" id="findings" aria-labelledby="findingsTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="findingsTitle">Key findings</h2>
+            <p class="section-subtitle">Sourced findings recorded in PROJECT_STATUS.md</p>
+          </div>
+        </div>
+        <div class="finding-highlights" id="findingHighlights"></div>
+        <ul class="clean-list" id="findingList"></ul>
+      </section>
+
+      <section class="panel panel-pad" id="documents" aria-labelledby="documentsTitle">
+        <h2 id="documentsTitle">Key documents</h2>
+        <div class="quick-links" id="quickLinks"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span id="footerCounts"></span>
+      <span>Generated by <code>update_dashboard.py</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const DATA = __DATA_JSON__;
+    const numberFormat = new Intl.NumberFormat();
+    const $ = id => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function fmtInt(value) { return numberFormat.format(value || 0); }
+    function fmtDate(value) {
+      if (!value) return "—";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+    function statusClass(value) {
+      const text = String(value || "").toLowerCase();
+      if (text.includes("complete")) return "complete";
+      if (text.includes("document")) return "documented";
+      if (text.includes("block")) return "warning";
+      return "pending";
+    }
+    function hideIfEmpty(id, empty) { $(id).hidden = empty; }
+
+    function renderHeader() {
+      document.title = DATA.project.title;
+      $("projectTitle").textContent = DATA.project.title;
+      $("projectSubtitle").textContent = DATA.project.subtitle;
+      $("generatedAt").textContent = fmtDate(DATA.generated_at);
+      $("generatedAt").dateTime = DATA.generated_at || "";
+      $("statusBadge").textContent = DATA.project.status;
+      $("statusBadge").className = `badge ${statusClass(DATA.project.status)}`;
+      $("researchQuestion").textContent = DATA.project.question;
+      $("projectSummary").textContent = DATA.project.summary;
+      $("objectives").innerHTML = (DATA.project.objectives || []).map(item => `<li>${esc(item)}</li>`).join("");
+      $("currentStatus").textContent = DATA.project.status;
+      $("statusDetails").innerHTML = `
+        <span><strong>Current stage:</strong> ${esc(DATA.project.current_stage)}</span>
+        <span><strong>Status updated:</strong> ${esc(DATA.project.last_updated)}</span>
+        <span><strong>Working session:</strong> ${esc(DATA.project.last_session)}</span>`;
+      $("statusNotes").innerHTML = (DATA.status_notes || []).map(note => `<div class="status-note"><span>${esc(note.label)}</span><span class="badge ${esc(note.state)}">${esc(note.value)}</span></div>`).join("");
+    }
+
+    function renderStats() {
+      $("summaryStats").innerHTML = (DATA.metrics || []).map(metric => `<div class="stat">
+        <div class="stat-label">${esc(metric.label)}</div>
+        <div class="stat-value">${esc(metric.value)}</div>
+        <div class="stat-note">${esc(metric.note)}</div>
+      </div>`).join("");
+    }
+
+    function renderStructure() {
+      $("folderGrid").innerHTML = (DATA.folders || []).map(folder => `<article class="folder-card">
+        <div class="folder-top"><code class="folder-path">${esc(folder.path)}</code><span class="folder-count">${fmtInt(folder.file_count)} files</span></div>
+        <p>${esc(folder.description)}</p>
+        <div class="folder-links">${(folder.links || []).map(link => `<a href="${esc(link.path)}">${esc(link.label)}</a>`).join("")}</div>
+      </article>`).join("");
+    }
+
+    function renderStatus() {
+      $("stageBody").innerHTML = (DATA.stages || []).map(stage => `<tr>
+        <td class="stage-name">${esc(stage.stage)}</td>
+        <td><span class="badge ${statusClass(stage.status)}">${esc(stage.status)}</span></td>
+      </tr>`).join("");
+      $("statusSummary").textContent = DATA.status_summary || "";
+      $("statusList").innerHTML = (DATA.status_points || []).map(item => `<div class="status-item"><span>${esc(item.label)}</span><strong>${esc(item.value)}</strong></div>`).join("");
+    }
+
+    function renderFindings() {
+      $("findingHighlights").innerHTML = (DATA.headline_findings || []).map(item => `<div class="highlight">
+        <div class="highlight-value">${esc(item.value)}</div>
+        <div class="highlight-label">${esc(item.label)}</div>
+      </div>`).join("");
+      $("findingList").innerHTML = (DATA.findings || []).map(item => `<li>${esc(item)}</li>`).join("");
+    }
+
+    function renderDocuments() {
+      $("quickLinks").innerHTML = (DATA.key_links || []).map(link => `<a class="quick-link" href="${esc(link.path)}" title="${esc(link.path)}"><code>${esc(link.label)}</code></a>`).join("");
+    }
+
+    function init() {
+      renderHeader();
+      renderStats();
+      renderStructure();
+      renderStatus();
+      renderFindings();
+      renderDocuments();
+      hideIfEmpty("summaryStats", !(DATA.metrics || []).length);
+      hideIfEmpty("structure", !(DATA.folders || []).length);
+      hideIfEmpty("findings", !(DATA.findings || []).length && !(DATA.headline_findings || []).length);
+      hideIfEmpty("documents", !(DATA.key_links || []).length);
+      document.querySelectorAll(".section-nav a").forEach(link => {
+        const target = document.querySelector(link.getAttribute("href"));
+        if (target?.hidden) link.hidden = true;
+      });
+      $("footerCounts").textContent = `${fmtInt(DATA.folders?.length)} working areas · ${fmtInt(DATA.stages?.length)} stages · ${fmtInt(DATA.findings?.length)} key findings`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
