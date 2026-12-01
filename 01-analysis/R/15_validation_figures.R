@@ -122,7 +122,7 @@ p4 <- ggplot(v) +
                       name = NULL) +
   coord_cartesian(xlim = c(0.45, 0.95), ylim = c(0.45, 0.95)) +
   labs(x = "Observed threshold (-)", y = "Model threshold (-)",
-       title = "Under-reporting catchments") +
+       title = "Most over-reporting catchments") +
   theme_validation()
 
 p5 <- v |>

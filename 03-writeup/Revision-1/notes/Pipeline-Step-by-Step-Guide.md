@@ -619,9 +619,10 @@ Block-by-block:
 - **F10 (Fig. 14)** — `sensitivity/prcc_*.csv` + `sobol_*.csv`, MAR only.
   Dot plot of sensitivity index per parameter, dodged by method
   (PRCC / Sobol first / Sobol total), faceted by KG class.
-- **F10b (S8)** — the same for LFI and MAMF (`facet_grid(metric ~ kg_class)`).
-- **F11 (S9)** — `sensitivity/uncertainty.csv`. Boxplots of ensemble CV per KG
-  class, filled by indicator; CV winsorised at 2 for display.
+- **F10b (S8)** — the same for LFI and MAMF, drawn as two stacked panels
+  (a: LFI, b: MAMF), each faceted by KG class in three columns.
+- **F11 (S9)** — `sensitivity/uncertainty.csv`. Bar chart of ensemble CV per
+  KG class, one facet per indicator with a free y scale (no winsorising).
 - **F13 (Fig. 13)** — `pools/pools.rds`. ECDFs of every parameter, coloured by
   KG class, free x scales, 4 columns.
 - **F12 (S10)** — `tables/T7_threshold_identifiability.csv`. Bar chart, %

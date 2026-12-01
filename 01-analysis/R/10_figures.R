@@ -31,7 +31,8 @@ if (!exists("PROJ") || !exists("require_pkgs", mode = "function")) {
   source(file.path(.d, "00_config.R")); source(file.path(.d, "01_functions.R"))
 }
 require_pkgs(c("ggplot2", "dplyr", "tidyr", "patchwork", "scales", "maps",
-               "showtext", "sysfonts", "mgcv", "rpart", "partykit"))
+               "showtext", "sysfonts", "mgcv", "rpart", "partykit",
+               "rsvg", "png"))
 
 # ---- Figure standard: font ---------------------------------------------------
 # Register Roboto through sysfonts/showtext so every device (PNG and PDF)
@@ -176,6 +177,57 @@ map_base <- function() {
                         inherit.aes = FALSE)
 }
 
+# ---- Map symbols: north arrow -----------------------------------------------
+# freesvg.org "north arrow" clipart (public domain), rasterised with rsvg and
+# wrapped in a grid grob so it can be positioned in map coordinates. The SVG
+# canvas is exactly the ink, so no trimming is needed.
+north_arrow_grob <- function(path = file.path(DIR_DATA, "north-arrow.svg")) {
+  tmp <- tempfile(fileext = ".png")
+  on.exit(unlink(tmp), add = TRUE)
+  rsvg::rsvg_png(path, tmp, width = 900)
+  grid::rasterGrob(png::readPNG(tmp), interpolate = TRUE)
+}
+NA_ASPECT <- 929.51 / 642.41   # height / width of the SVG viewBox
+
+# North arrow placed in map coordinates. coord_quickmap fixes the y/x unit
+# ratio at 1/cos(mid-latitude); divide it out so the arrow keeps the aspect
+# ratio of the source SVG. Default sits in the blank area north of the Great
+# Lakes, inside the map frame.
+map_north_arrow <- function(lon = -80.0, lat = 47.8, width_deg = 2.4) {
+  midlat <- mean(range(ggplot2::map_data("state")$lat))
+  height_deg <- width_deg * NA_ASPECT / (1 / cos(midlat * pi / 180))
+  ggplot2::annotation_custom(
+    north_arrow_grob(),
+    xmin = lon - width_deg / 2, xmax = lon + width_deg / 2,
+    ymin = lat - height_deg / 2, ymax = lat + height_deg / 2)
+}
+
+# Zebra scale bar: `total_km` split into alternating black/white segments,
+# drawn at `lat` so the degree-to-km conversion is correct there. Returns the
+# layers so any CONUS map can add it with `+ map_scale_bar()`.
+map_scale_bar <- function(lon = -125.0, lat = 26.0, total_km = 1000,
+                          n_seg = 4) {
+  km_per_deg_lon <- 111.32 * cos(lat * pi / 180)
+  seg_deg <- (total_km / n_seg) / km_per_deg_lon
+  sb <- data.frame(
+    xmin = lon + (0:(n_seg - 1)) * seg_deg,
+    xmax = lon + (1:n_seg) * seg_deg,
+    ymin = lat, ymax = lat + 0.55,
+    fill = rep(c("black", "white"), length.out = n_seg)
+  )
+  list(
+    ggplot2::geom_rect(data = sb,
+                       ggplot2::aes(xmin = xmin, xmax = xmax,
+                                    ymin = ymin, ymax = ymax, fill = fill),
+                       inherit.aes = FALSE, colour = "black",
+                       linewidth = 0.25, show.legend = FALSE),
+    ggplot2::scale_fill_identity(),
+    ggplot2::annotate("text", x = lon + (total_km / 2) / km_per_deg_lon,
+                      y = lat - 0.55, label = paste0(total_km, " km"),
+                      size = 8 / ggplot2::.pt, vjust = 1)
+  )
+}
+
 # ---- Selection map (manuscript Fig. 1) --------------------------------------
 # Former Figs. 1 and 2 are merged into one map. All 332 candidates are shown:
 # circle size encodes catchment area and the symbol/fill encodes whether the
@@ -189,30 +241,6 @@ if (file.exists(sel_f)) {
   sel$status <- factor(ifelse(sel$gauge_id %in% analysed, "Analysed", "Candidate only"),
                        levels = c("Analysed", "Candidate only"))
 
-  # Zebra scale bar: 1000 km in four 250 km segments, drawn at bar_lat so that
-  # the degree-to-km conversion is correct for that latitude. It sits in the
-  # clear Pacific corner south-west of the study domain.
-  bar_lat <- 26.0
-  km_per_deg_lon <- 111.32 * cos(bar_lat * pi / 180)
-  seg_deg <- 250 / km_per_deg_lon
-  bar_x0 <- -125.0
-  sb <- data.frame(
-    xmin = bar_x0 + (0:3) * seg_deg,
-    xmax = bar_x0 + (1:4) * seg_deg,
-    ymin = bar_lat, ymax = bar_lat + 0.55,
-    fill = c("black", "white", "black", "white")
-  )
-  # ArcGIS "North Arrow 2" style: a two-tone needle (black left half, white
-  # right half) with a black outline and an "N" label. It is placed in the
-  # clear top-left margin just above the states, so it never crosses the
-  # shapefile boundary.
-  na_x <- -123.5; na_base <- 49.7; na_h <- 2.0; na_w <- 0.45
-  na_tip <- na_base + na_h; na_mid <- na_base + na_h * 0.5
-  arrow_l <- data.frame(x = c(na_x, na_x - na_w, na_x),
-                        y = c(na_tip, na_mid, na_base))
-  arrow_r <- data.frame(x = c(na_x, na_x + na_w, na_x),
-                        y = c(na_tip, na_mid, na_base))
-
   g <- ggplot2::ggplot(sel, ggplot2::aes(gauge_lon, gauge_lat)) +
     map_base() +
     ggplot2::geom_point(ggplot2::aes(size = area, colour = status, shape = status),
@@ -224,26 +252,8 @@ if (file.exists(sel_f)) {
     ggplot2::scale_shape_manual(values = c("Analysed" = 16,
                                            "Candidate only" = 1),
                                 name = "Sample") +
-    ggplot2::geom_rect(data = sb,
-                       ggplot2::aes(xmin = xmin, xmax = xmax,
-                                    ymin = ymin, ymax = ymax, fill = fill),
-                       inherit.aes = FALSE, colour = "black",
-                       linewidth = 0.25, show.legend = FALSE) +
-    ggplot2::scale_fill_identity() +
-    ggplot2::annotate("text", x = bar_x0 + 2 * seg_deg,
-                      y = bar_lat - 0.55,
-                      label = "1000 km",
-                      size = 8 / ggplot2::.pt, vjust = 1) +
-    ggplot2::geom_polygon(data = arrow_l,
-                          ggplot2::aes(x = x, y = y),
-                          inherit.aes = FALSE, fill = "black",
-                          colour = "black", linewidth = 0.3) +
-    ggplot2::geom_polygon(data = arrow_r,
-                          ggplot2::aes(x = x, y = y),
-                          inherit.aes = FALSE, fill = "white",
-                          colour = "black", linewidth = 0.3) +
-    ggplot2::annotate("text", x = na_x, y = na_tip + 0.45,
-                      label = "N", size = 9 / ggplot2::.pt, fontface = "bold") +
+    map_scale_bar() +
+    map_north_arrow() +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
                   title = sprintf("Analysed catchments: %d of %d candidates retained",
@@ -328,8 +338,19 @@ if (file.exists(wf) && file.exists(kgf)) {
     ggplot2::labs(x = "Window midpoint (year)",
                   y = "Parameter value (mean \u00b1 SE, model units)") +
     theme_publication() +
-    ggplot2::theme(legend.position = "right")
-  save_fig(g, "F3_parameter_drift", 120)
+    ggplot2::theme(legend.position = "right",
+                   legend.key.size = ggplot2::unit(3.0, "mm"),
+                   legend.spacing.y = ggplot2::unit(0.3, "mm"))
+  # The 5 panels leave cell [2,3] of the facet grid empty. Put the legend in
+  # that cell and drop the right-hand legend column, so the plots expand to the
+  # full text width instead of losing ~45 mm to the guide.
+  gt <- ggplot2::ggplotGrob(g)
+  leg <- gt$grobs[[which(gt$layout$name == "guide-box-right")]]
+  gt_noleg <- ggplot2::ggplotGrob(g + ggplot2::theme(legend.position = "none"))
+  idx <- which(gt_noleg$layout$name == "panel-3-2")
+  gt_noleg$grobs[[idx]] <- leg
+  gt_noleg$layout$clip[idx] <- "off"
+  save_fig(gt_noleg, "F3_parameter_drift", 120)
 }
 
 # ---- F4 KG baseline map (supplementary) --------------------------------------
@@ -341,6 +362,8 @@ if (file.exists(kgf)) {
     map_base() +
     ggplot2::geom_point(size = 1.8, alpha = 0.9) +
     ggplot2::scale_colour_manual(values = pal, name = "KG class") +
+    map_scale_bar() +
+    map_north_arrow() +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
                   title = "Baseline K\u00f6ppen\u2013Geiger classes (1981\u20132010)") +
@@ -393,6 +416,8 @@ if (file.exists(trf) && file.exists(kgf)) {
     ggplot2::scale_colour_viridis_c(labels = scales::percent,
                                     name = "Fraction of\n121 scenarios",
                                     option = "viridis") +
+    map_scale_bar() +
+    map_north_arrow() +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
                   title = "Scenarios that leave the baseline KG class") +
@@ -595,7 +620,7 @@ if (file.exists(scf)) {
     trees <- lapply(c("SPF", "CZIPEF"), function(f) {
       z <- s[s$framework == f, ]
       fit <- rpart::rpart(cls ~ dp + dt, data = expand_cell_classes(z),
-                          method = "class", minsplit = 30, maxdepth = 3,
+                          method = "class", minsplit = 30, maxdepth = 30,
                           cp = 0.005, xval = 10)
       cart_panel(fit, paste0(if (f == "SPF") "c.)" else "d.)",
                              " ", f, ": classification tree"))
@@ -771,8 +796,7 @@ if (length(prcc_files)) {
   # the value, both on the parameter's own row (no vertical dodge), so every
   # lollipop aligns exactly with its y-axis label. The stem is grey so the
   # three methods read as points rather than as overlapping coloured lines.
-  # When `shape_var` is supplied (LFI vs MAMF) the indicator is encoded by shape.
-  sens_lollipop <- function(df, shape_var = NULL, title = "") {
+  sens_lollipop <- function(df, ncol = 2, title = "", title_size = 10) {
     df$parameter <- factor(df$parameter, levels = rev(PAR_NAMES))
     df$method <- factor(df$method, levels = names(PAL_METHOD))
     p <- ggplot2::ggplot(df, ggplot2::aes(y = parameter)) +
@@ -781,7 +805,7 @@ if (length(prcc_files)) {
       ggplot2::geom_segment(
         ggplot2::aes(x = 0, xend = value, y = parameter, yend = parameter),
         linewidth = 0.7, colour = "grey70", show.legend = FALSE) +
-      ggplot2::facet_wrap(~kg_class, ncol = 2) +
+      ggplot2::facet_wrap(~kg_class, ncol = ncol) +
       ggplot2::scale_colour_manual(values = PAL_METHOD, name = "Method") +
       ggplot2::scale_x_continuous(limits = c(-1, 1),
                                   breaks = c(-0.5, 0, 0.5),
@@ -793,18 +817,9 @@ if (length(prcc_files)) {
         legend.position = "bottom",
         panel.grid.major.y = ggplot2::element_blank(),
         panel.grid.minor = ggplot2::element_blank(),
-        plot.title = ggplot2::element_text(face = "bold"))
-    if (is.null(shape_var)) {
-      p <- p + ggplot2::geom_point(ggplot2::aes(x = value, colour = method),
-                                   size = 2.5)
-    } else {
-      p <- p + ggplot2::geom_point(
-        ggplot2::aes(x = value, colour = method, shape = .data[[shape_var]]),
-        size = 2.6) +
-        ggplot2::scale_shape_manual(values = c(LFI = 16, MAMF = 17),
-                                    name = "Indicator")
-    }
-    p
+        plot.title = ggplot2::element_text(size = title_size, face = "bold"))
+    p + ggplot2::geom_point(ggplot2::aes(x = value, colour = method),
+                            size = 2.5)
   }
 
   # Main figure: MAR, the primary indicator.
@@ -815,38 +830,61 @@ if (length(prcc_files)) {
     save_fig(g, "F10_sensitivity", 175)
   }
 
-  # Supplementary figure: LFI and MAMF, with the indicator encoded by shape so
-  # both fit in the same six climate-zone panels.
+  # Supplementary figure: LFI and MAMF as two stacked panels, one indicator
+  # per panel. Overlaying LFI and MAMF in the same cells (circles vs triangles)
+  # was too cluttered, so the indicators now get a panel each.
   ds <- d[d$metric != PRIMARY_INDICATOR, , drop = FALSE]
   if (nrow(ds)) {
     ds$metric <- factor(ds$metric, levels = setdiff(INDICATORS, PRIMARY_INDICATOR))
     ds$kg_class <- factor(ds$kg_class, levels = sort(unique(ds$kg_class)))
-    g <- sens_lollipop(ds, shape_var = "metric",
-                       title = "Parameter sensitivity of LFI and MAMF by climate zone")
-    save_fig(g, "F10b_sensitivity_LFI_MAMF", 190)
+    ind_panel <- function(ind, label) {
+      di <- ds[ds$metric == ind, , drop = FALSE]
+      sens_lollipop(di, ncol = 3, title = label, title_size = 11)
+    }
+    p_lfi  <- ind_panel("LFI",  "a.) LFI (low-flow index)") +
+      ggplot2::theme(legend.position = "none")
+    p_mamf <- ind_panel("MAMF", "b.) MAMF (high-flow ratio)")
+    g <- (p_lfi / p_mamf) + patchwork::plot_layout(heights = c(1, 1.06))
+    save_fig(g, "F10b_sensitivity_LFI_MAMF", 205)
   }
 }
 
 # ---- F11 Parametric uncertainty (supplementary) --------------------------------
 # Stage 09 uses one representative catchment per KG class, so each class x
-# indicator cell holds a single ensemble CV; the plot therefore shows the
-# values as points (a boxplot of one observation is meaningless).
+# indicator cell holds a single ensemble CV. A faceted bar chart shows the
+# values directly; the y scale is free per indicator because LFI is roughly an
+# order of magnitude more uncertain than MAR, and clipping the tails (the old
+# plot capped CV at 2) hid the real spread.
 uf <- file.path(DIR_SENS, "uncertainty.csv")
 if (file.exists(uf)) {
   d <- read_out(uf)
   d <- d[d$metric %in% c("MAR", "LFI", "MAMF"), ]
   d$metric <- factor(d$metric, levels = c("MAR", "LFI", "MAMF"))
-  d$cv <- pmin(d$cv, 2)
-  g <- ggplot2::ggplot(d, ggplot2::aes(kg_class, cv, colour = metric)) +
-    ggplot2::geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey70") +
-    ggplot2::geom_point(position = ggplot2::position_dodge(width = 0.4),
-                        size = 2.2, alpha = 0.9) +
-    ggplot2::scale_colour_manual(values = PAL_INDICATOR, name = "Indicator") +
+  d$kg_class <- factor(d$kg_class, levels = sort(unique(d$kg_class)))
+  d$cv_pct <- 100 * d$cv
+  # Integer percent breaks chosen from each facet's own range, so the free
+  # scales stay readable (MAR needs 2% steps, LFI 50% steps).
+  pct_breaks <- function(lim) {
+    span <- diff(lim)
+    step <- if (span < 15) 2 else if (span < 60) 10 else if (span < 150) 25 else 50
+    seq(0, lim[2], by = step)
+  }
+  g <- ggplot2::ggplot(d, ggplot2::aes(kg_class, cv_pct, fill = metric)) +
+    ggplot2::geom_col(width = 0.68, colour = "white", linewidth = 0.2) +
+    ggplot2::geom_text(ggplot2::aes(label = paste0(round(cv_pct), "%")),
+                       vjust = -0.45, size = 8 / ggplot2::.pt) +
+    ggplot2::facet_wrap(~metric, ncol = 3, scales = "free_y") +
+    ggplot2::scale_fill_manual(values = PAL_INDICATOR, guide = "none") +
+    ggplot2::scale_y_continuous(breaks = pct_breaks,
+                                labels = function(x) paste0(x, "%"),
+                                expand = ggplot2::expansion(mult = c(0, 0.18))) +
     ggplot2::labs(x = "KG class",
-                  y = "Ensemble coefficient of variation (\u2212)",
-                  title = "Parametric uncertainty of the flow indicators") +
+                  y = "Ensemble coefficient of variation (%)",
+                  title = "Parametric uncertainty of the flow indicators",
+                  subtitle = paste("Coefficient of variation of the retained",
+                                   "behavioural sets (y scale free per indicator)")) +
     theme_publication()
-  save_fig(g, "F11_uncertainty", 75)
+  save_fig(g, "F11_uncertainty", 82)
 }
 
 # ---- F13 Behavioural parameter CDFs by climate zone (manuscript Fig. 13) -------
