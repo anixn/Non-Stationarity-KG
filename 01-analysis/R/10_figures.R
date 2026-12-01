@@ -31,7 +31,7 @@ if (!exists("PROJ") || !exists("require_pkgs", mode = "function")) {
   source(file.path(.d, "00_config.R")); source(file.path(.d, "01_functions.R"))
 }
 require_pkgs(c("ggplot2", "dplyr", "tidyr", "patchwork", "scales", "maps",
-               "showtext", "sysfonts", "mgcv"))
+               "showtext", "sysfonts", "mgcv", "rpart", "partykit"))
 
 # ---- Figure standard: font ---------------------------------------------------
 # Register Roboto through sysfonts/showtext so every device (PNG and PDF)
@@ -388,12 +388,16 @@ if (file.exists(trf) && file.exists(kgf)) {
   save_fig(g, "F5_kg_transition_map", 100)
 }
 
-# ---- F14 Prevalence surface (manuscript Fig. 8, two panels) ------------------
+# ---- F14 Prevalence surface + CART cross-check (manuscript Fig. 8) ------------
 # How the 121-cell scenario grid becomes a threshold: p3_mar is the fitted
 # probability that MAR sits in the most vulnerable class (C3) in each cell.
 # The 0.5 contour is computed from a binomial GAM fitted to the 121 cell
 # proportions (50 ensemble members per cell), so the line is smooth and stays on
 # the probability scale instead of following the jagged cell boundaries.
+# The lower row shows the independent CART cross-check: one classification tree
+# per framework, fitted to the same 121 x 50 cell-level class labels
+# (C3 versus all other classes), with the precipitation multiplier and
+# temperature change as predictors.
 smooth_surface <- function(d, n = 241) {
   fit <- mgcv::gam(p3_mar ~ s(dp, dt, k = 8, bs = "ts"),
                    data = d, family = binomial,
@@ -405,24 +409,163 @@ smooth_surface <- function(d, n = 241) {
   out$p3_mar <- stats::predict(fit, newdata = out, type = "response")
   out
 }
+
+# Expand every scenario cell into its ensemble-member class labels. CART then
+# sees the per-run classes (C3 versus other) rather than a pre-thresholded cell
+# mean, so the tree is a genuine classification cross-check of the prevalence
+# surface above it.
+expand_cell_classes <- function(z) {
+  hit  <- round(z$p3_mar * z$n)
+  miss <- z$n - hit
+  out <- lapply(seq_len(nrow(z)), function(i) {
+    data.frame(dp = z$dp[i], dt = z$dt[i],
+               cls = factor(c(rep("C3", hit[i]), rep("Other", miss[i])),
+                            levels = c("C3", "Other")))
+  })
+  do.call(rbind, out)
+}
+
+# Tidy layout for one CART tree. partykit supplies the authoritative topology
+# (which variable splits which node, at what break, and on which side); rpart's
+# frame rows follow the same preorder, so the node counts and class counts are
+# read straight off frame[k, ]. Leaves are then placed left to right, every
+# internal node sits above the midpoint of its children, and the branches are
+# drawn as right-angled "step" elbows to match the conceptual diagrams.
+cart_layout <- function(fit) {
+  pt <- partykit::as.party(fit)
+  nodes <- list(); n <- 0L
+  walk <- function(node, depth, parent) {
+    n <<- n + 1L
+    k <- n
+    nodes[[k]] <<- list(
+      depth  = depth,
+      parent = parent,
+      leaf   = is.null(node$kids),
+      brk    = if (is.null(node$split)) NA_real_ else node$split$breaks[1],
+      left_lt = if (is.null(node$split)) NA else {
+        idx <- as.integer(node$split$index)
+        # A NULL (or missing) index is partykit's default, which maps
+        # "< break" to the left child; c(2, 1) is the reversed case.
+        length(idx) == 0L ||
+          (length(idx) == 2L && idx[1] == 1L && idx[2] == 2L)
+      })
+    if (!is.null(node$kids)) {
+      nodes[[k]]$child <<- c(walk(node$kids[[1]], depth + 1L, k),
+                             walk(node$kids[[2]], depth + 1L, k))
+    }
+    k
+  }
+  walk(pt$node, 0L, NA_integer_)
+
+  nd <- data.frame(
+    pos    = seq_len(n),
+    depth  = vapply(nodes, `[[`, numeric(1), "depth"),
+    parent = vapply(nodes, `[[`, numeric(1), "parent"),
+    leaf   = vapply(nodes, `[[`, logical(1), "leaf"),
+    brk    = vapply(nodes, `[[`, numeric(1), "brk"),
+    left_lt = vapply(nodes, `[[`, logical(1), "left_lt"))
+  nd$var <- as.character(fit$frame$var[nd$pos])
+  nd$n   <- fit$frame$n[nd$pos]
+  # yval2 packs [predicted class, class counts..., class probabilities...,
+  # nodeprob], so column 2 is the count of the first level ("C3").
+  nd$p3  <- fit$frame$yval2[nd$pos, 2] / nd$n
+  nd$cls <- ifelse(fit$frame$yval[nd$pos] == 1, "C3", "Other")
+
+  # Leaf order gives the horizontal placement; parents sit at the child mean.
+  x <- numeric(n); leftmost <- 0L
+  place <- function(k) {
+    ch <- nodes[[k]]$child
+    if (!length(ch)) { leftmost <<- leftmost + 1L; x[k] <<- leftmost }
+    else { for (cc in ch) place(cc); x[k] <<- mean(x[ch]) }
+  }
+  place(1L)
+  nd$x <- x
+  nd$y <- -nd$depth
+
+  list(nodes = nd, child = lapply(nodes, `[[`, "child"))
+}
+
+# Draw one CART tree with the project theme: rounded node boxes shaded by the
+# probability of the vulnerable class, step branches, and the split rule on the
+# elbow. Node fill uses the same viridis scale as the probability surfaces
+# above, so one colourbar covers all four panels.
+cart_panel <- function(fit, tag) {
+  lay <- cart_layout(fit)
+  nd  <- lay$nodes
+
+  edges <- do.call(rbind, lapply(which(!nd$leaf), function(p) {
+    do.call(rbind, lapply(lay$child[[p]], function(k) {
+      ym <- (nd$y[p] + nd$y[k]) / 2
+      data.frame(x = c(nd$x[p], nd$x[p], nd$x[k], nd$x[k]),
+                 y = c(nd$y[p], ym, ym, nd$y[k]),
+                 grp = paste0(p, "-", k))
+    }))
+  }))
+
+  splits <- do.call(rbind, lapply(which(!nd$leaf), function(p) {
+    k <- lay$child[[p]][1]
+    data.frame(x = nd$x[p], y = (nd$y[p] + nd$y[k]) / 2 + 0.13,
+               lab = sprintf("%s %s %s", nd$var[p],
+                             if (isTRUE(nd$left_lt[p])) "<" else "\u2265",
+                             format(nd$brk[p], trim = TRUE)))
+  }))
+
+  nd$lab <- sprintf("%s\n%d%%", nd$cls, round(100 * nd$p3))
+  nd$ink <- ifelse(nd$p3 > 0.62, "black", "white")
+  # A stump (a tree with no split) has no edges or split labels; keep the
+  # layers well defined so the panel still draws.
+  if (is.null(edges)) edges <- data.frame(x = numeric(), y = numeric(),
+                                          grp = character())
+  if (is.null(splits)) splits <- data.frame(x = numeric(), y = numeric(),
+                                            lab = character())
+
+  ggplot2::ggplot() +
+    ggplot2::geom_path(data = edges, ggplot2::aes(x, y, group = grp),
+                       colour = "grey45", linewidth = 0.4,
+                       lineend = "round") +
+    ggplot2::geom_label(data = nd,
+                        ggplot2::aes(x, y, label = lab, fill = p3,
+                                     colour = ink),
+                        size = 2.5, lineheight = 0.92,
+                        label.r = ggplot2::unit(1.2, "mm"),
+                        label.padding = ggplot2::unit(0.9, "mm"),
+                        linewidth = 0.2, family = FIG_FONT) +
+    ggplot2::geom_label(data = splits,
+                        ggplot2::aes(x, y, label = lab),
+                        size = 2.3, fill = "white", colour = "grey25",
+                        label.padding = ggplot2::unit(0.5, "mm"),
+                        linewidth = 0, family = FIG_FONT) +
+    ggplot2::scale_fill_viridis_c(limits = c(0, 1), guide = "none") +
+    ggplot2::scale_colour_identity() +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(add = 0.62)) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(add = 0.30)) +
+    ggplot2::labs(title = tag) +
+    ggplot2::theme_void(base_family = FIG_FONT) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(size = 9, face = "bold",
+                                         family = FIG_FONT, hjust = 0,
+                                         margin = ggplot2::margin(1, 0, 2, 0)),
+      plot.margin = ggplot2::margin(4, 5, 2, 5))
+}
+
 scf <- file.path(DIR_SCEN, "cells_all.csv")
 if (file.exists(scf)) {
   s <- read_out(scf)
   s <- s[s$gauge_id == "camels_06614800", ]
   if (nrow(s)) {
-    s$framework <- factor(s$framework, levels = c("SPF", "CZIPEF"),
-                          labels = c("a.) SPF", "b.) CZIPEF"))
-    sf <- do.call(rbind, lapply(levels(s$framework), function(f) {
-      z <- smooth_surface(s[s$framework == f, ])
-      z$framework <- f
+    s$panel <- factor(s$framework, levels = c("SPF", "CZIPEF"),
+                      labels = c("a.) SPF", "b.) CZIPEF"))
+    sf <- do.call(rbind, lapply(levels(s$panel), function(f) {
+      z <- smooth_surface(s[s$panel == f, ])
+      z$panel <- f
       z
     }))
-    sf$framework <- factor(sf$framework, levels = levels(s$framework))
-    g <- ggplot2::ggplot(s, ggplot2::aes(dp, dt, fill = p3_mar)) +
+    sf$panel <- factor(sf$panel, levels = levels(s$panel))
+    g_top <- ggplot2::ggplot(s, ggplot2::aes(dp, dt, fill = p3_mar)) +
       ggplot2::geom_tile() +
       ggplot2::geom_contour(data = sf, ggplot2::aes(z = p3_mar),
                             breaks = 0.5, colour = "white", linewidth = 0.65) +
-      ggplot2::facet_wrap(~framework) +
+      ggplot2::facet_wrap(~panel) +
       ggplot2::scale_fill_viridis_c(name = "P(class C3)", limits = c(0, 1),
                                     option = "viridis") +
       ggplot2::scale_x_continuous(expand = c(0, 0), breaks = seq(0.5, 1.5, 0.2)) +
@@ -431,8 +574,24 @@ if (file.exists(scf)) {
                     y = "Temperature change (\u00b0C)",
                     title = "Probability of the most vulnerable MAR class (catchment 06614800)") +
       theme_publication() +
-      ggplot2::theme(legend.position = "right")
-    save_fig(g, "F14_prevalence_surface", 82)
+      ggplot2::theme(legend.position = "bottom",
+                     legend.direction = "horizontal",
+                     legend.title.position = "left",
+                     legend.key.width = ggplot2::unit(14, "mm"),
+                     legend.key.height = ggplot2::unit(3, "mm"))
+
+    trees <- lapply(c("SPF", "CZIPEF"), function(f) {
+      z <- s[s$framework == f, ]
+      fit <- rpart::rpart(cls ~ dp + dt, data = expand_cell_classes(z),
+                          method = "class", minsplit = 30, maxdepth = 3,
+                          cp = 0.005, xval = 10)
+      cart_panel(fit, paste0(if (f == "SPF") "c.)" else "d.)",
+                             " ", f, ": classification tree"))
+    })
+
+    g <- g_top / patchwork::wrap_plots(trees, ncol = 2) +
+      patchwork::plot_layout(heights = c(1, 0.80))
+    save_fig(g, "F14_prevalence_surface", 165)
   }
 }
 
