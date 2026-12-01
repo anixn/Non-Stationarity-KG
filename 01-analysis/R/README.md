@@ -144,7 +144,7 @@ For a first pass use `N_LHS = 2000`, `N_LHS_VALID = 500`, `N_ENSEMBLE = 20`.
 │   ├── scenarios/            cells/<id>.csv, cells_all.csv, fallback.csv
 │   ├── thresholds/           thresholds.csv, comparison.csv, decomposition.csv
 │   ├── sensitivity/          prcc_<id>.csv, sobol_<id>.csv, uncertainty.csv
-│   ├── figures/              FA, FB, F1–F14 (PDF + PNG)
+│   ├── figures/              FA, F1–F14 (PDF + PNG)
 │   └── tables/               T3–T9, T5b, T7 identifiability
 ├── reference/                legacy artefacts read for cross-checks (CART, Step05 RData)
 ├── legacy/                   superseded outputs kept for provenance

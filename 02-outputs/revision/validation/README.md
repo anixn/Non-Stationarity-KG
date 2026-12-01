@@ -45,7 +45,6 @@ replacement for local calibration).
 | `hindcast/` | Out-of-sample hindcast, Partial/KS variants, oracle, physiographic matching |
 | `observed_thresholds/` | Observed ΔP thresholds, threshold validation, shrinkage, regimes, variant thresholds |
 | `logs/` | Run logs, moved out of the data folders |
-| `intermediate/` | Large intermediate cell tables and superseded raw summary |
 
 ## Key results
 

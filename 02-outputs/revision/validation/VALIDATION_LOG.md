@@ -3,10 +3,9 @@
 This log documents the validation experiments run after the manuscript analysis.
 No manuscript files were changed by these experiments.
 
-**File organisation:** run logs are in `logs/`; large intermediate cell tables
-and the superseded raw variant summary are in `intermediate/`. The two variant
-experiments are distinguished by suffix: `variant_threshold_*` is the
-high-exposure subset, and `variant_under_*` is the under-reporting subset.
+**File organisation:** run logs are in `logs/`. The two variant experiments are
+distinguished by suffix: `variant_threshold_*` is the high-exposure subset, and
+`variant_under_*` is the under-reporting subset.
 
 ## 1. Moving-window parameter-shift test
 
