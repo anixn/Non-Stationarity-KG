@@ -133,9 +133,11 @@ panel_labels <- function(p, data, facet, labels = NULL) {
     lab[[facet]] <- factor(lab[[facet]], levels = levels(data[[facet]]))
   }
   lab$.x <- -Inf; lab$.y <- Inf
+  # hjust < 0 starts the label just inside the panel so it never crosses the
+  # vertical axis; vjust > 1 drops it just below the top edge of the panel.
   p + ggplot2::geom_text(data = lab,
                          ggplot2::aes(x = .x, y = .y, label = label),
-                         inherit.aes = FALSE, hjust = 0.05, vjust = 1.4,
+                         inherit.aes = FALSE, hjust = -0.12, vjust = 1.15,
                          size = 11 / ggplot2::.pt, fontface = "bold",
                          family = FIG_FONT)
 }
@@ -187,25 +189,29 @@ if (file.exists(sel_f)) {
   sel$status <- factor(ifelse(sel$gauge_id %in% analysed, "Analysed", "Candidate only"),
                        levels = c("Analysed", "Candidate only"))
 
-  # Zebra scale bar: 500 km in four 125 km segments, drawn at bar_lat so that
-  # the degree-to-km conversion is correct for that latitude.
-  bar_lat <- 27.0
+  # Zebra scale bar: 1000 km in four 250 km segments, drawn at bar_lat so that
+  # the degree-to-km conversion is correct for that latitude. It sits in the
+  # clear Pacific corner south-west of the study domain.
+  bar_lat <- 26.0
   km_per_deg_lon <- 111.32 * cos(bar_lat * pi / 180)
-  seg_deg <- 125 / km_per_deg_lon
-  # Place the north arrow and scale bar offshore, west of the westernmost
-  # catchment, so they do not cover data points.
-  lon0 <- min(sel$gauge_lon) - 0.6
+  seg_deg <- 250 / km_per_deg_lon
+  bar_x0 <- -125.0
   sb <- data.frame(
-    xmin = lon0 + (0:3) * seg_deg,
-    xmax = lon0 + (1:4) * seg_deg,
-    ymin = bar_lat, ymax = bar_lat + 0.45,
+    xmin = bar_x0 + (0:3) * seg_deg,
+    xmax = bar_x0 + (1:4) * seg_deg,
+    ymin = bar_lat, ymax = bar_lat + 0.55,
     fill = c("black", "white", "black", "white")
   )
-  # North arrow: north is up under coord_quickmap().
-  arrow <- data.frame(
-    x = lon0 + c(-0.45, 0.45, 0),
-    y = c(46.3, 46.3, 48.1)
-  )
+  # ArcGIS "North Arrow 2" style: a two-tone needle (black left half, white
+  # right half) with a black outline and an "N" label. It is placed in the
+  # clear top-left margin just above the states, so it never crosses the
+  # shapefile boundary.
+  na_x <- -123.5; na_base <- 49.7; na_h <- 2.0; na_w <- 0.45
+  na_tip <- na_base + na_h; na_mid <- na_base + na_h * 0.5
+  arrow_l <- data.frame(x = c(na_x, na_x - na_w, na_x),
+                        y = c(na_tip, na_mid, na_base))
+  arrow_r <- data.frame(x = c(na_x, na_x + na_w, na_x),
+                        y = c(na_tip, na_mid, na_base))
 
   g <- ggplot2::ggplot(sel, ggplot2::aes(gauge_lon, gauge_lat)) +
     map_base() +
@@ -224,14 +230,19 @@ if (file.exists(sel_f)) {
                        inherit.aes = FALSE, colour = "black",
                        linewidth = 0.25, show.legend = FALSE) +
     ggplot2::scale_fill_identity() +
-    ggplot2::annotate("text", x = lon0 + 2 * seg_deg,
-                      y = bar_lat - 0.65,
-                      label = "500 km",
+    ggplot2::annotate("text", x = bar_x0 + 2 * seg_deg,
+                      y = bar_lat - 0.55,
+                      label = "1000 km",
                       size = 8 / ggplot2::.pt, vjust = 1) +
-    ggplot2::geom_polygon(data = arrow,
+    ggplot2::geom_polygon(data = arrow_l,
                           ggplot2::aes(x = x, y = y),
-                          inherit.aes = FALSE, fill = "black") +
-    ggplot2::annotate("text", x = lon0, y = 48.45,
+                          inherit.aes = FALSE, fill = "black",
+                          colour = "black", linewidth = 0.3) +
+    ggplot2::geom_polygon(data = arrow_r,
+                          ggplot2::aes(x = x, y = y),
+                          inherit.aes = FALSE, fill = "white",
+                          colour = "black", linewidth = 0.3) +
+    ggplot2::annotate("text", x = na_x, y = na_tip + 0.45,
                       label = "N", size = 9 / ggplot2::.pt, fontface = "bold") +
     ggplot2::coord_quickmap() +
     ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)",
@@ -258,7 +269,7 @@ if (file.exists(pf)) {
                         linewidth = 0.5, colour = "grey30") +
     ggplot2::facet_wrap(~metric, ncol = 2, scales = "free_y") +
     ggplot2::scale_fill_manual(values = PAL_METRIC) +
-    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.12))) +
     ggplot2::labs(x = "Median of the retained behavioural sets (dimensionless)",
                   y = "Number of catchments") +
     theme_publication() +
@@ -280,6 +291,7 @@ if (file.exists(sf)) {
     ggplot2::geom_point(alpha = 0.6, size = 1.4) +
     ggplot2::facet_wrap(~direction) +
     ggplot2::scale_colour_manual(values = PAL_DIRECTION, name = "Direction") +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.12))) +
     ggplot2::labs(x = "Median KGE in the calibration period (dimensionless)",
                   y = "Median KGE in the\nvalidation period (dimensionless)") +
     theme_publication() +
@@ -754,50 +766,64 @@ if (length(prcc_files)) {
   } else d <- pr
   d$metric <- toupper(d$metric)
 
-  # Main figure: MAR, the primary indicator. Grouped horizontal bars are easier
-  # to compare than three overplotted dots per parameter, especially at the
-  # printed panel width.
+  # Shared renderer for the sensitivity figures. It follows the classic
+  # lollipop layout: a grey stem from zero to the value and a coloured point at
+  # the value, both on the parameter's own row (no vertical dodge), so every
+  # lollipop aligns exactly with its y-axis label. The stem is grey so the
+  # three methods read as points rather than as overlapping coloured lines.
+  # When `shape_var` is supplied (LFI vs MAMF) the indicator is encoded by shape.
+  sens_lollipop <- function(df, shape_var = NULL, title = "") {
+    df$parameter <- factor(df$parameter, levels = rev(PAR_NAMES))
+    df$method <- factor(df$method, levels = names(PAL_METHOD))
+    p <- ggplot2::ggplot(df, ggplot2::aes(y = parameter)) +
+      ggplot2::geom_vline(xintercept = 0, linewidth = 0.35,
+                          colour = "grey60") +
+      ggplot2::geom_segment(
+        ggplot2::aes(x = 0, xend = value, y = parameter, yend = parameter),
+        linewidth = 0.7, colour = "grey70", show.legend = FALSE) +
+      ggplot2::facet_wrap(~kg_class, ncol = 2) +
+      ggplot2::scale_colour_manual(values = PAL_METHOD, name = "Method") +
+      ggplot2::scale_x_continuous(limits = c(-1, 1),
+                                  breaks = c(-0.5, 0, 0.5),
+                                  expand = c(0, 0)) +
+      ggplot2::labs(x = "Sensitivity index (dimensionless)",
+                    y = "HBV parameter", title = title) +
+      theme_publication() +
+      ggplot2::theme(
+        legend.position = "bottom",
+        panel.grid.major.y = ggplot2::element_blank(),
+        panel.grid.minor = ggplot2::element_blank(),
+        plot.title = ggplot2::element_text(face = "bold"))
+    if (is.null(shape_var)) {
+      p <- p + ggplot2::geom_point(ggplot2::aes(x = value, colour = method),
+                                   size = 2.5)
+    } else {
+      p <- p + ggplot2::geom_point(
+        ggplot2::aes(x = value, colour = method, shape = .data[[shape_var]]),
+        size = 2.6) +
+        ggplot2::scale_shape_manual(values = c(LFI = 16, MAMF = 17),
+                                    name = "Indicator")
+    }
+    p
+  }
+
+  # Main figure: MAR, the primary indicator.
   dm <- d[d$metric == PRIMARY_INDICATOR, , drop = FALSE]
   if (nrow(dm)) {
     dm$kg_class <- factor(dm$kg_class, levels = sort(unique(dm$kg_class)))
-    dm$parameter <- factor(dm$parameter, levels = rev(PAR_NAMES))
-    dm$method <- factor(dm$method, levels = names(PAL_METHOD))
-    g <- ggplot2::ggplot(dm, ggplot2::aes(value, parameter, fill = method)) +
-      ggplot2::geom_vline(xintercept = 0, linewidth = 0.4, colour = "grey55") +
-      ggplot2::geom_col(position = ggplot2::position_dodge2(width = 0.8,
-                                                            preserve = "single"),
-                        width = 0.72, colour = NA) +
-      ggplot2::facet_wrap(~kg_class, ncol = 2) +
-      ggplot2::scale_fill_manual(values = PAL_METHOD, name = "Method") +
-      ggplot2::scale_x_continuous(limits = c(-1, 1),
-                                  breaks = c(-0.5, 0, 0.5)) +
-      ggplot2::labs(x = "Sensitivity index (dimensionless)", y = "HBV parameter",
-                    title = "Parameter sensitivity of MAR by climate zone") +
-      theme_publication() +
-      ggplot2::theme(legend.position = "bottom",
-                     panel.grid.major.x = ggplot2::element_line(linewidth = 0.3,
-                                                                colour = "grey88"),
-                     panel.grid.major.y = ggplot2::element_blank())
+    g <- sens_lollipop(dm, title = "Parameter sensitivity of MAR by climate zone")
     save_fig(g, "F10_sensitivity", 175)
   }
 
-  # Supplementary figure: LFI and MAMF.
+  # Supplementary figure: LFI and MAMF, with the indicator encoded by shape so
+  # both fit in the same six climate-zone panels.
   ds <- d[d$metric != PRIMARY_INDICATOR, , drop = FALSE]
   if (nrow(ds)) {
     ds$metric <- factor(ds$metric, levels = setdiff(INDICATORS, PRIMARY_INDICATOR))
     ds$kg_class <- factor(ds$kg_class, levels = sort(unique(ds$kg_class)))
-    g <- ggplot2::ggplot(ds, ggplot2::aes(value, parameter, colour = method)) +
-      ggplot2::geom_vline(xintercept = 0, linewidth = 0.4, colour = "grey60") +
-      ggplot2::geom_point(position = ggplot2::position_dodge(width = 0.5),
-                          size = 1.4) +
-      ggplot2::facet_grid(metric ~ kg_class) +
-      ggplot2::scale_colour_manual(values = PAL_METHOD, name = "Method") +
-      ggplot2::scale_x_continuous(breaks = c(-0.5, 0, 0.5)) +
-      ggplot2::labs(x = "Sensitivity index (dimensionless)", y = "HBV parameter",
-                    title = "Parameter sensitivity of LFI and MAMF by climate zone") +
-      theme_publication() +
-      ggplot2::theme(legend.position = "bottom")
-    save_fig(g, "F10b_sensitivity_LFI_MAMF", 130)
+    g <- sens_lollipop(ds, shape_var = "metric",
+                       title = "Parameter sensitivity of LFI and MAMF by climate zone")
+    save_fig(g, "F10b_sensitivity_LFI_MAMF", 190)
   }
 }
 
@@ -865,7 +891,7 @@ if (file.exists(idf)) {
                       colour = "white", linewidth = 0.2) +
     ggplot2::facet_wrap(~threshold) +
     ggplot2::scale_y_continuous(limits = c(0, 100),
-                                expand = ggplot2::expansion(mult = c(0, 0.05))) +
+                                expand = ggplot2::expansion(mult = c(0, 0.10))) +
     ggplot2::scale_fill_manual(values = PAL_FRAMEWORK, name = "Framework") +
     ggplot2::labs(x = "Indicator",
                   y = "Catchments with an\nidentifiable threshold (%)",

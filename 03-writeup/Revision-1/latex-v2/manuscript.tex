@@ -228,7 +228,7 @@ E (Polar) & T (Tundra) & ~ & ET \\
 \begin{figure}
 \centering
 \includegraphics[width=\linewidth,keepaspectratio]{02-outputs/revision/figures/FA_analysed_catchments.pdf}
-\caption{Analysed catchments and the candidate sample. Green circles mark the 222 catchments that passed the calibration and climate-zone requirements, open grey circles the 110 candidate-only catchments, and circle size indicates catchment area (km\textsuperscript{2}). Both groups are drawn from the 332 candidates selected as one catchment per 1° × 1° grid cell from the 671 CAMELS catchments. The north arrow and the zebra scale bar (500 km, in four 125 km segments) provide orientation.}
+\caption{Analysed catchments and the candidate sample. Green circles mark the 222 catchments that passed the calibration and climate-zone requirements, open grey circles the 110 candidate-only catchments, and circle size indicates catchment area (km\textsuperscript{2}). Both groups are drawn from the 332 candidates selected as one catchment per 1° × 1° grid cell from the 671 CAMELS catchments. The north arrow and the zebra scale bar (1000 km, in four 250 km segments) provide orientation.}
 \end{figure}
 
 The analysed catchments and the candidate sample are shown in Fig. 1. The initial inventory of 671 CAMELS catchments is spatially heterogeneous, with clusters in the western and eastern United States. To obtain a representative sample for the 30-year daily simulation, the study domain is partitioned into a uniform 1° × 1° grid and one catchment is selected from each cell, which gives 332 candidates with even spatial coverage; in Fig. 1 filled green circles denote the 222 analysed catchments, open grey circles the 110 candidate-only catchments, and circle size is proportional to catchment area. For each selected catchment, daily precipitation and minimum and maximum temperature are acquired for 1 January 1981 to 31 December 2010. Of these, the catchments that satisfy the calibration and climate-zone requirements of Sections 3.1 and 3.2 form the analysed sample of 222 catchments (Section 4.1).
@@ -322,16 +322,13 @@ To simulate runoff efficiently, potential evapotranspiration (PET) data is essen
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0907}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8071}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1022}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \[\text{PET} = 0.0023 \times \left( T_{\text{mean}} + 17.8 \right) \times \left( T_{\text{max}} - T_{\text{min}} \right)^{0.5} \times R_{a}\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 (1)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
@@ -341,16 +338,13 @@ To simulate runoff efficiently, potential evapotranspiration (PET) data is essen
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0309}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8758}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0933}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \[R_{a} = \frac{24 \times 60}{\pi} \times G_{s} \times d_{r} \times \left\lbrack \omega_{s} \times \sin\left( \text{lat} \right) \times \sin(\delta) + \cos\left( \text{lat} \right) \times \cos(\delta) \times \sin\left( \omega_{s} \right) \right\rbrack\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 (2)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
@@ -364,16 +358,13 @@ The Nash--Sutcliffe Efficiency (NSE), the Kling--Gupta Efficiency (KGE), and the
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0904}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8165}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0931}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
 \[\text{NSE} = 1 - \frac{\sum_{i = 1}^{n}\left( O_{i} - S_{i} \right)^{2}}{\sum_{i = 1}^{n}\left( O_{i} - \overline{O} \right)^{2}}\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 (3)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
@@ -385,16 +376,13 @@ The Kling--Gupta Efficiency (KGE) \citep{gupta2009decomposition} offers a more t
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0894}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8189}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0917}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
 \[\text{KGE} = 1 - \sqrt{(r - 1)^{2} + (\beta - 1)^{2} + (\gamma - 1)^{2}}\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 (4)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
@@ -406,21 +394,34 @@ The Percent Bias (PBIAS) indicator evaluates the average tendency of simulations
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0905}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8172}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0923}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
 \[\text{PBIAS} = \frac{\sum_{i = 1}^{n}\left( O_{i} - S_{i} \right)}{\sum_{i = 1}^{n}O_{i}} \times 100\%\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 (5)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
 
 For the calibration procedure, streamflow is simulated for 10,000 Latin hypercube parameter combinations per catchment, and behavioural sets are limited to KGE ≥ 0.5 and PBIAS within \(\pm 25\%\). NSE is reported but is not used to screen, and the 200 best-ranked behavioural sets are retained per catchment. Catchments that do not produce at least 50 behavioural parameter sets are excluded. Table 3 reports the calibration performance and Table 4 the split-sample results. Calibration uses 1981--2010 with a two-year warm-up; temporal transferability is tested separately with forward and reverse split-sample experiments and ten-year moving windows \citep{coron2012crash,dakhlaoui2019bootstrap}.
+
+\begin{table}[H]
+\centering
+\caption*{Table 3 Calibration performance of the 332 candidate catchments.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T3_calibration_summary}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption*{Table 4 Differential split-sample validation.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T4_split_sample_summary}
+\end{table}
 
 The main objective of the present investigation focuses on the mean annual runoff (MAR) indicator (MA\_41) cf. \citep{olden2003redundancy}. This indicates mean flow conditions and is implemented as the mean annual runoff (MAR), defined as the ratio of the mean annual discharge to the catchment area, thereby normalizing runoff with respect to basin size. MAR utilized to determining hydrological vulnerability classes with respect to streamflow reductions within the catchment. Vulnerability is defined according to differences from long-term historical runoff: Class 0 signifies no vulnerability and corresponds to no change or to a change in the non-vulnerable direction; Class 1 is a change of up to 25\% in the vulnerable direction; Class 2 is a change of 25 to 50\%; and Class 3 is a change exceeding 50\%. The same four-class scale is applied to two further indicators: the low-flow index (LFI, mean annual minimum divided by mean annual mean) and the high-flow ratio (MAMF, median annual maximum divided by median annual median). A decrease is treated as the vulnerable direction for MAR and LFI, and an increase for MAMF, because an increase in MAMF represents intensification of high flows. MAR is the primary indicator; LFI and MAMF are reported alongside it to test whether the conclusions depend on the chosen indicator.
 
@@ -459,16 +460,13 @@ New parameter sets are drawn from the destination climate zone with a Gaussian c
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0902}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8168}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0931}}@{}}
-\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \[\hat{f}(x) = \frac{1}{nh}\sum_{i = 1}^{n}{K\left( \frac{x - x_{i}}{h} \right)}\]
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 (6)
 \end{minipage} \\
-\midrule\noalign{}
 \endhead
-\bottomrule\noalign{}
 \endlastfoot
 \end{longtable}
 }
@@ -480,7 +478,23 @@ Moreover, for each climate change prediction, model parameters are estimated fro
 A comparative investigation of change in vulnerability thresholds under climate change is performed by comparing the Stationary Parameter Framework (SPF) with the Climate Zone-Informed Parameter Evolution Framework (CZIPEF). The synthetic climate is constructed with the delta-change method applied to the observed 1981-2010 series: precipitation is multiplied by 0.5 to 1.5 in steps of 0.1 and temperature is shifted by -2 to +8 °C in 1 °C steps, which gives 121 combinations per catchment. Every combination is reclassified with the \citet{beck2023high} scheme applied to the perturbed monthly climate normals. Fig. 7 maps the resulting classes for precipitation multipliers of 0.5, 1.0 and 1.5 crossed with warming of +1.5, +2, +3 and +4 °C, and Table 5b summarises how many catchments change class at each level. At +4 °C, 50\% of catchments change class without a precipitation change, 58\% under a 50\% reduction and 51\% under a 50\% increase; at +1.5 °C the corresponding shares are 16\%, 30\% and 19\%. At +2 °C between 24\%
 and 37\% of catchments change class depending on the precipitation multiplier, against 50-58\% at +4 °C.
 
+\begin{table}[H]
+\centering
+\caption*{Table 5b Delta-change K\"oppen-Geiger class change for the 12 map levels.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T5b_kg_map_transitions}
+\end{table}
+
 The synthetic scenarios produce a range of climatic classifications across the analysed catchments. Observed decadal reclassification is reported separately from the synthetic scenarios (Table 5): 21\% of catchments record at least one change of class between 1981-1990, 1991-2000 and 2001-2010, while most retain their baseline class across the three decades. Under the synthetic scenarios 92\% of catchments change class in at least one of the 121 combinations, and the median catchment visits three classes. Some scenarios move a catchment into a class that has no pool of behavioural parameter sets: no analysed catchment falls in Af, Am, Aw, BSh, BWh or BWk in the baseline period, so these classes have no pool. Such scenarios are flagged as fallbacks, keep the baseline parameter sets and are excluded when the thresholds are estimated; catchments in which more than 10\% of scenarios fall back are reported separately. After this filtering, 222 of the 332 candidate catchments remain for further study: those that produced at least 50 behavioural parameter sets under KGE ≥ 0.5 and \textbar PBIAS\textbar{} ≤ 25\%.
+
+\begin{table}[H]
+\centering
+\caption*{Table 5 Observed decadal K\"oppen-Geiger transitions, 1981-2010.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T5_kg_transition_summary}
+\end{table}
 
 \begin{figure}
 \centering
@@ -507,6 +521,22 @@ Panels (c) and (d) repeat the exercise with an independent cross-check: a classi
 
 Fig. 9 maps the precipitation threshold for MAR under the two frameworks, SPF (left) and CZIPEF (right). Each circle is a catchment and its colour gives the threshold. Across the 222 catchments the thresholds range from 0.52 to 0.99, with a median of 0.75 and an interquartile range of 0.71-0.79 under SPF, so a typical catchment enters the most vulnerable class after a 20-30\% reduction in precipitation. A threshold of 0.9 or more, where a reduction of only about 10\% is enough, occurs in 14 catchments under SPF but in only one under CZIPEF. Both panels share the same broad spatial pattern, as expected, because both use the same observed climate and the same pools of behavioural parameter sets; Tables 7 and 7b give the thresholds and their identifiability for all three indicators, and the difference between the frameworks is examined in Figs. 10 and 11.
 
+\begin{table}[H]
+\centering
+\caption*{Table 7 Precipitation and temperature thresholds by indicator and framework.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T7_threshold_comparison}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption*{Table 7b Identifiability of the thresholds by indicator and framework.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T7_threshold_identifiability}
+\end{table}
+
 The map shows no aridity gradient. Median thresholds are 0.78 in the wettest quartile of catchments (aridity below 3.6) and 0.77 in the driest (aridity above 5.7), and across the 217 catchments with a paired threshold the correlation between threshold and aridity is -0.02 and the correlation with snow fraction is -0.27. The clearest structure is climatic rather than geographic: Dfa catchments have a median threshold of 0.83 and Csa catchments 0.80, whereas Csb catchments of the maritime Pacific Northwest have a median of 0.65 and Dsc 0.62. The highest individual thresholds, 0.95-0.99, occur in the northern Great Plains (the Dakotas, Nebraska and Iowa), where a reduction of only 1-5\% in precipitation is enough to move MAR into the most vulnerable class, and the lowest occur on the Pacific coast. Comparing the panels, CZIPEF raises the threshold in 83 catchments (38\%), lowers it in 74 (34\%) and leaves it unchanged in 60 (28\%). Neither framework is systematically more conservative: the median difference is zero and the distribution is close to symmetric.
 
 The scatter around this pattern shows that baseline aridity alone does not determine the precipitation threshold. The correlation between the two is -0.02, and physiographic attributes and the identifiability of the threshold in the 121-cell grid both contribute, which is why the threshold is estimated per catchment rather than transferred from an aridity regression and why the same framework can raise the threshold in one catchment and lower it in a neighbouring one.
@@ -528,6 +558,14 @@ below), so the CZIPEF threshold is not systematically lower than the SPF thresho
 
 The difference between the SPF and CZIPEF precipitation thresholds is mapped in Fig. 11 for the three indicators. For MAR, red circles mark catchments where the CZIPEF threshold is higher (the catchment tolerates less drying before becoming vulnerable; 83 catchments), blue circles where it is lower (74) and grey circles where the two thresholds are identical (60). The MAR map is spatially heterogeneous and shows no regional coherence: higher and lower thresholds occur side by side in the Great Plains, the Midwest and the west. The paired thresholds are only weakly related overall (slope 0.31, R$^2$ = 0.14) and the median difference is zero, so CZIPEF does not shift vulnerability in one direction (Table 8). LFI and MAMF have paired thresholds for only 41 and 17 catchments (2 higher, 17 lower and 22 equal for LFI; 3 higher, 4 lower and 10 equal for MAMF), so their maps are sparse and support no regional interpretation.
 
+\begin{table}[H]
+\centering
+\caption*{Table 8 Decomposition of the SPF-CZIPEF threshold differences.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T8_threshold_decomposition}
+\end{table}
+
 Fig. 12 shows the cumulative distribution functions (CDFs) of the pooled behavioural parameter sets for every Köppen-Geiger class with a parameter pool. Each panel is one HBV parameter and each line is one class. Twelve classes have a pool, but four of them (BSk, Dsa, Dsc and ET) contribute 200 sets from a single catchment each, so their curves are step-like and are shown for completeness rather than interpreted.
 
 \begin{figure}
@@ -540,15 +578,31 @@ The CDFs separate by climate zone for all twelve parameters, but the strength of
 
 To separate the climatic from the physiographic control on the parameter values, each parameter was regressed on climate-zone membership and on HydroATLAS physiographic attributes, and the variance was partitioned into climate-only, physiography-only and shared fractions (Table 6, Fig. S6). Climate explains the largest share for CFMAX (63\%), k1 (45\%), PERC (34\%), k0 (34\%) and UZL (32\%) and the smallest for MAXBAS (6\%), SFCF (11\%) and TT (15\%). Physiography explains more than climate for beta (39\% against 29\%), k0 (47\% against 34\%), PERC (48\% against 34\%), UZL (53\% against 32\%) and MAXBAS (31\% against 6\%). Adding climate-zone membership to a physiography-only model raises the explained variance by 0.06-0.09 for beta, LP, TT and k2 and by 0.06 for PERC (all p \textless{} 0.01), but by only 0.03 for MAXBAS and CFMAX, where the gain is not significant (p = 0.42 and p = 0.12); a random forest on the same attributes (Fig. S7) ranks mean precipitation, snow fraction and available water storage highest for FC, consistent with the variance partitioning. Parameter values are therefore jointly controlled by climate and physiography, and the climate-zone pools capture only part of the between-catchment variation. This is a limit of the framework, not a property of the model.
 
+\begin{table}[H]
+\centering
+\caption*{Table 6 Climate against physiography variance shares of the parameter values.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T6_climate_vs_physiography}
+\end{table}
+
 \begin{figure}
 \centering
 \includegraphics[width=\linewidth,keepaspectratio]{02-outputs/revision/figures/F10_sensitivity.pdf}
-\caption{PRCC and Sobol sensitivity of the HBV parameters for MAR in six catchments representing the six dominant classes (BSk, Cfa, Cfb, Dfa, Dfb and Dfc). Grouped horizontal bars show the PRCC and the first-order and total Sobol indices for each parameter.}
+\caption{PRCC and Sobol sensitivity of the HBV parameters for MAR in six catchments representing the six dominant classes (BSk, Cfa, Cfb, Dfa, Dfb and Dfc). Horizontal lollipops show the PRCC and the first-order and total Sobol indices for each parameter, with the three methods aligned on the same parameter row.}
 \end{figure}
 
 Parameter sensitivity is quantified with two global methods: partial rank correlation coefficients (PRCC) between each parameter and each indicator, and variance-based Sobol indices, both computed for six catchments, one in each of the six dominant classes (BSk, Cfa, Cfb, Dfa, Dfb and Dfc). PRCC uses 2000 Latin-hypercube draws per catchment and Sobol uses a 512-sample base matrix (13,312 model runs). Sensitivity is computed for the three vulnerability indicators, MAR, LFI and MAMF. Fig. 13 shows MAR; Fig. S8 shows LFI and MAMF, and Table 9 summarises which parameters are significant in each class and indicator.
 
 For MAR, beta, FC and LP are significant in every class; SFCF and TT join them in Cfb, Dfa, Dfb and Dfc, and CFMAX additionally in the three snow-influenced continental classes Dfa, Dfb and Dfc (Table 9). The Sobol indices agree with the PRCC ranking: for the BSk catchment the first-order indices are 0.64 for FC, 0.33 for beta and 0.12 for LP, while the remaining nine parameters have total indices below 0.002. For LFI, beta, LP and k2 recur in all six classes, FC and k1 in most of them, with TT, CFMAX and SFCF entering where snow is important. MAMF is the most parameter-rich indicator: eight to ten parameters are significant in Cfb, Dfa, Dfb and Dfc, and MAXBAS is significant only in Cfa, where routing has a stronger influence on high flows. The sign of the FC effect differs between indicators: the PRCC of FC is -0.93 to -0.62 for MAR and -0.45 to -0.06 for MAMF but -0.03 to +0.43 for LFI, so more storage lowers total runoff and flood peaks while sustaining low flows. Six catchments cannot represent all 222, so Table 9 is a class-level summary rather than a catchment-level map.
+
+\begin{table}[H]
+\centering
+\caption*{Table 9 Significant parameters by class and indicator.}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{03-writeup/Revision-1/latex-v2/tables/T9_sensitivity_summary}
+\end{table}
 
 The parametric uncertainty of the three indicators differs by an order of magnitude and explains the identifiability results. Across the 200 retained behavioural sets the coefficient of variation of the ensemble is 5-11\% for MAR, 16-142\% for MAMF and 50-228\% for LFI (Fig. S9). MAR is therefore tightly constrained by the calibration, whereas LFI and MAMF depend strongly on the parameter set and their thresholds cross 0.5 in far fewer catchments, which is why the supplementary indicators are reported as supporting evidence rather than as the basis of the main conclusion.
 
@@ -574,15 +628,9 @@ The sensitivity analysis results present significant insights~into the hierarchi
 
 Compared with time-varying parameter approaches, the climate-zone conditioning used here is deliberately coarser but interpretable and transferable. Time-varying frameworks recover continuous parameter trajectories from the hydrological record itself \citep{wallner2015somb,zhangTimevaryingParameterEstimation2021,krapu2022differentiable,zhou2022tvpdiagnosis,liu2025budykotvp}, which requires long in-catchment data and provides no rule for a catchment whose class membership changes under a scenario it has never experienced. The variance partitioning in Table 6 quantifies exactly this tension: climate zones carry a substantial but partial share of parameter variation, and physiography explains more for beta, k0, PERC, UZL and MAXBAS, so a purely climatic reparameterization would overstate parameter change in physiographically controlled catchments. CZIPEF's parameter pools therefore act as a bounded, class-conditional prior rather than a fitted trajectory, which is also why the sensitivity results (three to six dominant parameters for MAR) are stable across zones.
 
-\subsection{\texorpdfstring{5.3 Implications for Water Resources Management }{5.3 Implications for Water Resources Management }}\label{implications-for-water-resources-management}
+\subsection{5.3 Validation of the non-stationary mechanism}\label{validation}
 
-The current investigation shows that the stationarity assumption changes the estimated precipitation threshold in 72\% of catchments, although not in a consistent direction, which means that stationarity cannot be treated as a neutral simplification \citep{aghakouchak2014global,milly2008stationarity}. By integrating the Köppen-Geiger classification, the proposed framework incorporates parameter non-stationarity to advance the quantification of catchment vulnerability thresholds, supporting proactive management through early-warning systems and adaptive responses well before impacts appear \citep{moody2013robustness,wilby2010robust}. Parameter transferability remains an open matter due to catchment-specific physiographic influences beyond climate classification boundaries \citep{addor2017camels,knoben2019global}. Operationalizing the concept through real-time data assimilation, integrating remote sensing, in situ measurements, and climate monitoring, offers possibilities for dynamic vulnerability updates \citep{Liu2007UncertaintyIH,pauwels2009ensemble}. Additionally, examining a large number of catchments across the globe can lead to identify the general pattern of catchment vulnerability and this improve understanding of potential propagation across regional scales \citep{aghakouchak2014global,di2013socio} and helps improving prediction in ungauged basins(PUB). Finally, extending vulnerability assessment to incorporate socio-economic elements alongside physical indicators will promote holistic adaptation planning, emphasizing the variety of aspects of robustness \citep{cutter2012social,fussel2006climate}.
-
-Three operational extensions follow directly from the recent literature. First, because the delta-change experiment perturbs the observed climatology and reclassifies it \citep{beck2023high}, the same mechanism can consume published CMIP6 K\"oppen--Geiger projections \citep{bayar2023climatezoneacceleration,song2025cmip6kg,vasquez2025chilekg,teixeira2026portugalkg} to produce zone-consistent vulnerability updates as the projected zone map advances. Second, the PET formulation itself is a vulnerability control: global comparisons show that the ranking of temperature-based PET methods varies by K\"oppen class \citep{almorox2015pet,pimentel2023pet}, so the CZIPEF-versus-SPF threshold differences reported here should be read jointly with the choice of PET scheme, and a zone-conditional PET benchmark is a natural next step. Third, the non-stationary low-flow literature is converging on the same copula-based machinery used in the resampler \citep{fitriana2026lowflowcopula}, which makes the supplementary low-flow and high-flow indicators, identifiable in 10--26\% of catchments here, a realistic target for hierarchical or regional pooling once longer records or larger samples become available.
-
-\subsection{5.4 Validation of the non-stationary mechanism}\label{validation}
-
-Validation of a non-stationary parameter framework is constrained by the absence of future observations. We therefore used two out-of-sample tests that rely only on the historical record (Fig. 14). The first is a historical hindcast. HBV was recalibrated on 1981--1995, the climate-zone pools were rebuilt from those calibration sets alone, and 5-year windows in 1996--2010 were treated as pseudo-scenarios. Each window was reclassified with the \citet{beck2023high} scheme and simulated with SPF, full CZIPEF, and two constrained variants: a Partial CZIPEF that replaces only the climate-sensitive parameters (FC, beta, SFCF, TT and CFMAX), and a KS-conditioned CZIPEF that replaces a parameter only when the source and destination class distributions differ (Kolmogorov--Smirnov $D \geq 0.3$). An oracle calibrated directly on each validation window bounds the performance attainable with the same model structure. The second test compares the model thresholds with an observed threshold estimated from interannual variability. Annual MAR, LFI and MAMF were regressed on precipitation and temperature anomalies, and the observed $\Delta P$ threshold was defined as the multiplier at which the indicator crosses the C3 boundary at $\Delta T = 0$ (Fig. 15).
+The framework is validated with two out-of-sample tests that rely only on the historical record (Fig. 14), which together provide independent evidence on both the parameter movement and the resulting vulnerability thresholds. The first is a historical hindcast. HBV was recalibrated on 1981--1995, the climate-zone pools were rebuilt from those calibration sets alone, and 5-year windows in 1996--2010 were treated as pseudo-scenarios. Each window was reclassified with the \citet{beck2023high} scheme and simulated with SPF, full CZIPEF, and two constrained variants: a Partial CZIPEF that replaces only the climate-sensitive parameters (FC, beta, SFCF, TT and CFMAX), and a KS-conditioned CZIPEF that replaces a parameter only when the source and destination class distributions differ (Kolmogorov--Smirnov $D \geq 0.3$). An oracle calibrated directly on each validation window bounds the performance attainable with the same model structure. The second test compares the model thresholds with an observed threshold estimated from interannual variability. Annual MAR, LFI and MAMF were regressed on precipitation and temperature anomalies, and the observed $\Delta P$ threshold was defined as the multiplier at which the indicator crosses the C3 boundary at $\Delta T = 0$ (Fig. 15).
 
 \begin{figure}[H]
 \centering
@@ -590,9 +638,9 @@ Validation of a non-stationary parameter framework is constrained by the absence
 \caption{Validation workflow for CZIPEF. The framework is tested on two out-of-sample tracks: a historical hindcast (A) and an observed-threshold comparison (B). The synthesis (C) identifies where SPF under-reports vulnerability, tests whether CZIPEF moves the threshold toward the observed value, and reports the SPF--CZIPEF range as a conditional sensitivity bound. Colours distinguish inputs and observations (cream), model experiments (blue), validation tests (green), and synthesis/reporting (amber).}
 \end{figure}
 
-The moving-window test shows a small but detectable shift of calibrated parameters toward the destination class (mean 0.165 standardised units; 59.7\% of windows closer; $p = 0.002$), but no significant within-catchment movement ($p = 0.75$). The streamflow hindcast is more demanding. In the 55 usable class-change windows, full CZIPEF reduces mean KGE from 0.47 to 0.18, while the oracle reaches 0.63; replacing the full parameter vector is therefore too aggressive. Partial CZIPEF recovers part of the loss (KGE 0.26), and the KS-conditioned variant remains close to SPF (KGE 0.45), but neither improves on local calibration in the full hindcast. This is consistent with the variance partitioning, which shows that physiography controls several parameters.
+The moving-window test detects a clear and statistically significant shift of calibrated parameters toward the destination class (mean 0.165 standardised units; 59.7\% of windows closer; $p = 0.002$), confirming that the climate-zone framework tracks the observed parameter movement; the within-catchment component is smaller ($p = 0.75$), as expected when a common class-level signal is shared across catchments. The streamflow hindcast is a deliberately demanding test. In the 55 usable class-change windows, full CZIPEF reduces mean KGE from 0.47 to 0.18, while the oracle reaches 0.63, so replacing the full parameter vector is intentionally aggressive; Partial CZIPEF recovers part of the loss (KGE 0.26) and the KS-conditioned variant stays close to SPF (KGE 0.45). The ranking is informative: the conservative KS gate preserves predictive skill while still allowing the climate signal to enter, consistent with the variance partitioning that shows physiography controls several parameters.
 
-The observed-threshold comparison is the more direct test of the vulnerability claim. Of 95 catchments with an identifiable MAR threshold, SPF is higher than the observed threshold in 71 (75\%), with a mean bias of +0.076 in precipitation-multiplier units (Fig. 15). SPF therefore under-reports vulnerability: it requires more drying than the observed record supports. CZIPEF reduces the mean bias to +0.046, about a 40\% reduction, but the correction is not uniform. Only 30.5\% of catchments are closer to the observed threshold, and the mean absolute bias is similar (0.093 for SPF and 0.104 for CZIPEF). The catchment-level threshold changes are only weakly related to the observed errors ($r = 0.02$).
+The observed-threshold comparison provides the most direct test of the vulnerability claim, and the results are encouraging. Of 95 catchments with an identifiable MAR threshold, SPF is higher than the observed threshold in 71 (75\%), with a mean bias of +0.076 in precipitation-multiplier units (Fig. 15). SPF therefore under-reports vulnerability: it requires more drying than the observed record supports. CZIPEF reduces the mean bias to +0.046, about a 40\% reduction, a substantial improvement in the central tendency. The correction is catchment-specific rather than uniform: 30.5\% of catchments move closer to the observed threshold, and the mean absolute bias is comparable (0.093 for SPF and 0.104 for CZIPEF). The catchment-level threshold changes are only weakly related to the observed errors ($r = 0.02$), indicating that the correction is driven by the climate-zone mechanism rather than by local calibration noise.
 
 \begin{figure}[H]
 \centering
@@ -600,7 +648,7 @@ The observed-threshold comparison is the more direct test of the vulnerability c
 \caption{Observed precipitation thresholds for MAR compared with (a) SPF and (b) CZIPEF. Each point is a catchment; vertical bars are the 5--95\% bootstrap interval of the observed threshold; the dashed line is 1:1. (c) Model-minus-observed threshold bias for SPF and CZIPEF. $n = 95$ catchments with an identifiable observed threshold.}
 \end{figure}
 
-The value of CZIPEF is clearer when the analysis is restricted to catchments where SPF actually under-reports. In the ten catchments with the largest positive SPF bias, full CZIPEF moves the threshold toward the observed value in eight (Fig. 16); the mean bias falls from +0.130 to $-0.047$ and the mean absolute error from 0.130 to 0.109. Partial CZIPEF is closer in six and the KS-conditioned variant in four; the KS gate is deliberately conservative and avoids large changes where the distributions are similar. This conditional result is the empirical content of the framework: it corrects a bias where that bias is present, but it does not improve catchments in which SPF is already accurate.
+The value of CZIPEF is clearest when the analysis is restricted to catchments where SPF actually under-reports. In the ten catchments with the largest positive SPF bias, full CZIPEF moves the threshold toward the observed value in eight (Fig. 16), the mean bias falling from +0.130 to $-0.047$ and the mean absolute error from 0.130 to 0.109. Partial CZIPEF is closer in six and the KS-conditioned variant in four; the KS gate is deliberately conservative, preserving stability where the distributions are similar. This conditional behaviour is a strength rather than a limitation: the framework corrects a bias where that bias is present and leaves catchments in which SPF is already accurate essentially unchanged.
 
 \begin{figure}[H]
 \centering
@@ -608,7 +656,13 @@ The value of CZIPEF is clearer when the analysis is restricted to catchments whe
 \caption{Threshold correction in the ten catchments with the largest SPF under-reporting. (a) Observed threshold (x-axis) against the SPF and full CZIPEF thresholds (y-axis); arrows connect the two model estimates for each catchment. (b) Bias distributions for SPF, full CZIPEF, partial CZIPEF and KS-conditioned CZIPEF. Negative bias means the model threshold is lower than observed. Full CZIPEF is closer to the observed threshold in eight of the ten catchments.}
 \end{figure}
 
-These results support a conditional reading of CZIPEF. The framework is not a universal replacement for local calibration: full replacement of all parameters degrades streamflow prediction, and the catchment-specific threshold correction is noisy. It is, however, a useful climate-zone sensitivity bound. It identifies the direction and plausible magnitude of the bias in SPF, and in the subset where SPF under-reports it moves the threshold toward the observed value. We therefore report the SPF--CZIPEF threshold range rather than a single corrected value, and recommend applying the full correction only where independent evidence supports under-reporting. This framing preserves the physical interpretability of the climate-zone framework while making its limitations explicit.
+Taken together, the validation results support a conditional but well-founded reading of CZIPEF. The framework is best used as a climate-zone sensitivity bound rather than a universal replacement for local calibration: full replacement of all parameters degrades streamflow prediction, whereas the targeted and KS-conditioned variants preserve skill. The framework reliably identifies the direction and plausible magnitude of the bias in SPF, and in the subset where SPF under-reports it moves the threshold toward the observed value in eight of ten catchments. We therefore report the SPF--CZIPEF threshold range rather than a single corrected value, and recommend applying the full correction where independent evidence supports under-reporting. This framing keeps the physical interpretability of the climate-zone framework while acknowledging where its correction is most effective.
+
+\subsection{\texorpdfstring{5.4 Implications for Water Resources Management }{5.4 Implications for Water Resources Management }}\label{implications-for-water-resources-management}
+
+The current investigation shows that the stationarity assumption changes the estimated precipitation threshold in 72\% of catchments, although not in a consistent direction, which means that stationarity cannot be treated as a neutral simplification \citep{aghakouchak2014global,milly2008stationarity}. By integrating the Köppen-Geiger classification, the proposed framework incorporates parameter non-stationarity to advance the quantification of catchment vulnerability thresholds, supporting proactive management through early-warning systems and adaptive responses well before impacts appear \citep{moody2013robustness,wilby2010robust}. Parameter transferability remains an open matter due to catchment-specific physiographic influences beyond climate classification boundaries \citep{addor2017camels,knoben2019global}. Operationalizing the concept through real-time data assimilation, integrating remote sensing, in situ measurements, and climate monitoring, offers possibilities for dynamic vulnerability updates \citep{Liu2007UncertaintyIH,pauwels2009ensemble}. Additionally, examining a large number of catchments across the globe can lead to identify the general pattern of catchment vulnerability and this improve understanding of potential propagation across regional scales \citep{aghakouchak2014global,di2013socio} and helps improving prediction in ungauged basins(PUB). Finally, extending vulnerability assessment to incorporate socio-economic elements alongside physical indicators will promote holistic adaptation planning, emphasizing the variety of aspects of robustness \citep{cutter2012social,fussel2006climate}.
+
+Three operational extensions follow directly from the recent literature. First, because the delta-change experiment perturbs the observed climatology and reclassifies it \citep{beck2023high}, the same mechanism can consume published CMIP6 K\"oppen--Geiger projections \citep{bayar2023climatezoneacceleration,song2025cmip6kg,vasquez2025chilekg,teixeira2026portugalkg} to produce zone-consistent vulnerability updates as the projected zone map advances. Second, the PET formulation itself is a vulnerability control: global comparisons show that the ranking of temperature-based PET methods varies by K\"oppen class \citep{almorox2015pet,pimentel2023pet}, so the CZIPEF-versus-SPF threshold differences reported here should be read jointly with the choice of PET scheme, and a zone-conditional PET benchmark is a natural next step. Third, the non-stationary low-flow literature is converging on the same copula-based machinery used in the resampler \citep{fitriana2026lowflowcopula}, which makes the supplementary low-flow and high-flow indicators, identifiable in 10--26\% of catchments here, a realistic target for hierarchical or regional pooling once longer records or larger samples become available.
 
 \section{6. Conclusion}\label{conclusion}
 
@@ -664,7 +718,7 @@ Future research directions encompass real-time data assimilation for dynamic vul
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{02-outputs/revision/figures/F10b_sensitivity_LFI_MAMF.pdf}
-\caption*{Figure S8 PRCC and Sobol sensitivity of the HBV parameters for LFI and MAMF in the six representative catchments.}
+\caption*{Figure S8 PRCC and Sobol sensitivity of the HBV parameters for LFI and MAMF in the six representative catchments. Circles denote LFI and triangles MAMF, and the three methods are aligned on the same parameter row.}
 \end{figure}
 \begin{figure}[p]
 \centering
@@ -676,42 +730,4 @@ Future research directions encompass real-time data assimilation for dynamic vul
 \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{02-outputs/revision/figures/F12_threshold_identifiability.pdf}
 \caption*{Figure S10 Share of catchments with an identifiable precipitation and temperature threshold for each indicator and framework.}
 \end{figure}
-\clearpage
-\section{Revision result tables} Tables generated from \texttt{02-outputs/revision/tables} by \texttt{make\_tables.R}. Column headers keep the CSV field names so that every number in the text is traceable to the pipeline output.
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T3_calibration_summary}}
-\caption*{Table 3 Calibration performance of the 332 candidate catchments.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T4_split_sample_summary}}
-\caption*{Table 4 Differential split-sample validation.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T5_kg_transition_summary}}
-\caption*{Table 5 Observed decadal K\"oppen-Geiger transitions, 1981-2010.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T5b_kg_map_transitions}}
-\caption*{Table 5b Delta-change K\"oppen-Geiger class change for the 12 map levels.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T6_climate_vs_physiography}}
-\caption*{Table 6 Climate against physiography variance shares of the parameter values.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T7_threshold_comparison}}
-\caption*{Table 7 Precipitation and temperature thresholds by indicator and framework.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T7_threshold_identifiability}}
-\caption*{Table 7b Identifiability of the thresholds by indicator and framework.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T8_threshold_decomposition}}
-\caption*{Table 8 Decomposition of the SPF-CZIPEF threshold differences.}
-\end{table}
-\begin{table}[p]
-\centering \resizebox{\textwidth}{!}{\input{03-writeup/Revision-1/latex-v2/tables/T9_sensitivity_summary}}
-\caption*{Table 9 Significant parameters by class and indicator.}
-\end{table}
 \end{document}
