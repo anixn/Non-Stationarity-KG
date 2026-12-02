@@ -11,26 +11,41 @@ sharpened three-way gap statement verified against a Web of Science search
 
 ## Build
 
+The manuscript content now lives in `manuscript_body.tex`. The two wrappers
+only set the tracking flag and `\input` the body, so the clean and tracked
+versions cannot drift apart. Build both from the repository root:
+
 ```powershell
-# from the repository root D:\Research\202505_Non_Stationarity_KG
+# clean manuscript (deletions dropped, insertions in black)
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
-# bibtex resolves the repo-relative \bibdata path, so run it from the repo root
 bibtex 03-writeup/Revision-1/latex-v2/manuscript
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript.tex
+
+# tracked-changes manuscript (blue insertions, red strikethrough deletions)
+pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript_trackchanges.tex
+bibtex 03-writeup/Revision-1/latex-v2/manuscript_trackchanges
+pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript_trackchanges.tex
+pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript_trackchanges.tex
 ```
 
-Output: `manuscript.pdf` (53 pages, 2026-11-29). All citations resolve;
-bibtex warnings are cosmetic (three entries have no `journal` field: IPCC report, rpart
-manual, Wilby & Dessai chapter).
+Outputs: `manuscript.pdf` (clean, 53 pp) and `manuscript_trackchanges.pdf`
+(tracked, 56 pp). The tracked build uses `\ins{}` (blue), `\del{}` (red
+strikethrough), `\rep{new}{old}`, and `\delcite{}` (red citation inside a
+deleted passage). All citations resolve; bibtex warnings are cosmetic (three
+entries have no `journal` field: IPCC report, rpart manual, Wilby & Dessai
+chapter).
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `manuscript.tex` | buildable source (do not hand-edit citations; regenerate with `../../prior-art/build_v2.py` after changing the blocks there) |
-| `references.bib` | `KG_Bibliography` (deduped) + 34 WOS-verified 2022–2026 additions + 7 verified corrections |
-| `tables/` | booktabs tables generated from `02-outputs/revision/tables/` |
+| `manuscript_body.tex` | **source of truth**; edit this file, not the wrappers |
+| `manuscript.tex` | clean wrapper (`\trackchangesfalse`) |
+| `manuscript_trackchanges.tex` | tracked wrapper (`\trackchangestrue`); blue insertions, red strikethrough deletions |
+| `references.bib` | `KG_Bibliography` (deduped) + 34 WOS-verified 2022–2026 additions + 7 verified corrections; duplicate Song 2025 entry merged |
+| `tables/` | booktabs tables; `T10_validation_summary.tex` is new in this revision |
+| `REVISION_NOTES.md` | change log mapped to the mock WRR review |
 | `figure-spec/` | conceptual `.mmd` + `.svg` sources and `TYPOGRAPHY_SPEC.md`; the live register is the repo-root `FIGURES.md` |
 
 All 26 figure includes read the vector PDFs directly from

@@ -1,0 +1,114 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={A Climate Zone-Informed Parameter Evolution Framework (CZIPEF) for Assessing Catchment Vulnerability to Climate Change Under Model Parameter Non-Stationarity},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{A Climate Zone-Informed Parameter Evolution Framework (CZIPEF)
+for Assessing Catchment Vulnerability to Climate Change Under Model
+Parameter Non-Stationarity}
+\author{}
+\date{}
+
+% --- Revision-specific preamble (added by build_latex.py, do not edit) ---
+\usepackage{newunicodechar}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{‐}{-}
+\newunicodechar{−}{\textminus}
+\newunicodechar{̀}{\`{}}
+\newunicodechar{́}{\'{}}
+\newunicodechar{×}{\texttimes}
+\setcounter{secnumdepth}{0}
+\usepackage{setspace}
+\linespread{1.15}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[normalem]{ulem}
+
+
+% ---- revision tracking (clean vs tracked build) ----
+\newif\iftrackchanges
+\newcommand{\ins}[1]{\iftrackchanges\textcolor{blue}{#1}\else#1\fi}
+\newcommand{\del}[1]{\iftrackchanges\textcolor{red}{\sout{#1}}\fi}
+\newcommand{\rep}[2]{\del{#2}\ins{#1}}
+\newcommand{\delcite}[1]{\iftrackchanges\textcolor{red}{#1}\fi}
+
+\trackchangestrue
+\input{03-writeup/Revision-1/latex-v2/manuscript_body.tex}
