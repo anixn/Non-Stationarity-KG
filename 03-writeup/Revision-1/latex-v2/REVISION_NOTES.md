@@ -163,3 +163,46 @@ These require new simulations, figures, or a separate response letter:
 | Median bootstrap CI width, MAR | 0.008 (SPF), 0.010 (CZIPEF) | `thresholds.csv` |
 | Stricter screen (KGE ≥ 0.6) | 144 catchments with ≥50 sets | `calibration/psets` |
 | Stricter screen (KGE ≥ 0.6, |PBIAS| ≤ 10%) | 121 catchments | same |
+
+
+---
+
+## Second pass (journal-readiness housekeeping)
+
+- **Figure 2 regenerated** from `figure-spec/fig3_framework.svg` with the classifier box changed from ?(CART, RF, ?)? to ?(CART)?. The PDF and PNG in `02-outputs/revision/figures/` were re-rendered with `rsvg`.
+- **Introduction trimmed** from ~2,200 to ~1,550 words. The long non-stationarity example paragraph and the K?ppen tutorial were condensed; the generic ?challenges? paragraph and the repeated objective/novelty paragraphs were removed.
+- **Abstract trimmed** to 225 words (WRR/AGU target ?250).
+- **Key Points** (3 bullets) and **Plain Language Summary** added after the keywords.
+- **Data and code availability, author contributions, acknowledgments, and conflict of interest** added before References.
+- **Duplicate References heading** removed by suppressing `\refname`.
+- **Strict-screening sensitivity run** started in a separate output tree, `02-outputs/revision_strict`, using KGE ? 0.6 and |PBIAS| ? 10%. The Caravan paths are overridden in `01-analysis/R/run_strict_screen.R` because `00_config.R` still points to the author's OneDrive layout.
+- **Table S1** will report the strict-screen threshold comparison once the run finishes.
+
+
+---
+
+## Strict-screening result (final)
+
+- **121 catchments** retained at KGE >= 0.6 and |PBIAS| <= 10%; **121 paired MAR thresholds**.
+- **97 change (80.2%)**: 50 higher, 47 lower, 24 unchanged; median Delta P = 0.
+- **Slope 0.632; R^2 0.659**; mean SPF threshold 0.742, mean CZIPEF 0.737.
+- **Fallback <= 10% subset**: n = 107, 88 change (82.2%), slope 0.615, R^2 0.593.
+- The strict screen removes the four singleton-support classes (BSk, Dsa, Dsc, ET); the
+  agreement improves from R^2 = 0.14 to 0.66, reinforcing the singleton-support result.
+- **Table S1** and the main-text paragraph in Section 4 were added.
+- Runtime ~11 h; one catchment (`camels_02111180`) was missing from the first combine pass
+  and was rerun. The compact summary files are in `02-outputs/revision_strict/`.
+
+## Still open for a WRR submission
+
+1. Perturbation / weather-generator check for the observed-threshold comparison
+   (review Major 4). The structural-mismatch caveat is in the text, but the experiment
+   is not.
+2. +/-1-cell CART agreement sensitivity (currently a stated limitation).
+3. Transition-direction analysis with a physically ordered class metric (currently future work).
+4. KGE decomposition (r, beta, gamma) computed from the simulations, rather than discussed
+   only.
+5. AGU/WRR template and reference style; the current build is a generic `article`.
+6. Separate SI PDF (supplementary tables and figures are still embedded in the main PDF).
+7. Confirm author contributions, funding/acknowledgments, ORCIDs, cover letter, and
+   suggested reviewers.

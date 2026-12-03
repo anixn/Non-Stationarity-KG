@@ -14,7 +14,7 @@ flowchart TB
   end
   subgraph SB["b.) Indicators, learning and vulnerability map"]
     direction TB
-    F["Streamflow-based indicators<br/>Drought: C1 C2 C3<br/>Flood: C3 C2 C1<br/>MAR: C1 C2 C3"] --> G["Supervised ML<br/>(CART, RF, ...)"]
+    F["Streamflow-based indicators<br/>Drought: C1 C2 C3<br/>Flood: C3 C2 C1<br/>MAR: C1 C2 C3"] --> G["Supervised ML<br/>(CART)"]
     G --> H["Vulnerability class map<br/>T* = T_HIST + Δt<br/>P* = P_HIST × Δp"]
   end
   classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07

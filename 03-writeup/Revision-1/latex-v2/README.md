@@ -93,3 +93,21 @@ one figure source, not three.
   `sn-jnl` Water Resources Management template, with real `\cite` keys in
   `Bibliography.bib`) are available as templates for the next target
   journal.
+
+
+## Strict-screening sensitivity (revision 2)
+
+The KGE ? 0.6 / |PBIAS| ? 10% sensitivity lives in a separate output tree so it
+cannot overwrite the production run:
+
+```powershell
+Rscript 01-analysis/R/run_strict_screen.R
+```
+
+`run_strict_screen.R` sets `TSFT_REV_DIR=02-outputs/revision_strict`,
+`TSFT_KGE=0.6`, `TSFT_PBIAS=10`, overrides the Caravan paths used by the local
+machine, and then runs `07_scenarios.R` and `08_thresholds.R`. The filtered
+behavioural sets are in `02-outputs/revision_strict/calibration/psets/`; the
+pool, scenario and threshold products are in the same tree. The main-text
+paragraph and Table S1 quote the comparison between this tree and the
+production run.

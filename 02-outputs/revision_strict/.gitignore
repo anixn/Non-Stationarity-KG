@@ -1,0 +1,13 @@
+# Large intermediate products from the strict-screening run.
+# Compact summaries (README.md, calibration/strict_screen_summary.csv,
+# pools/pool_summary.csv, scenarios/fallback.csv, thresholds/comparison.csv,
+# tables/*.csv) are tracked.
+calibration/psets/
+kg/
+pools/*_pool.csv
+pools/pools.rds
+pools/resample_diagnostics.csv
+scenarios/cells/
+scenarios/cells_all.csv
+thresholds/thresholds.csv
+thresholds/decomposition.csv
