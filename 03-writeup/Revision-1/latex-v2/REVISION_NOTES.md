@@ -206,3 +206,19 @@ These require new simulations, figures, or a separate response letter:
 6. Separate SI PDF (supplementary tables and figures are still embedded in the main PDF).
 7. Confirm author contributions, funding/acknowledgments, ORCIDs, cover letter, and
    suggested reviewers.
+
+
+## Figure 8 CART labels (final)
+
+- The CART panels in Fig. 8 were fitted to the binary C3-versus-other
+  contrast, so every non-vulnerable leaf read "Other". That hid the actual
+  class of most of the grid.
+- Added `01-analysis/R/11f_cart_members.R`, which replays the seeded 121 x 50
+  ensembles for catchment 06614800 and caches the member-level classes in
+  `02-outputs/revision/figures/F14_cart_members.csv`. The replay reproduces the
+  stored cell-level P(C3) exactly (max abs difference 0).
+- `10_figures.R` now labels every CART box with the dominant real class
+  (C0-C3) among its members and that class's share; the fill still encodes
+  P(C3), so the tree and the surface above it remain comparable.
+- The caption and Section 4 sentence were updated accordingly. The binary tree
+  topology and split thresholds are unchanged.

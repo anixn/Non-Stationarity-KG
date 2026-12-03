@@ -434,7 +434,10 @@ if (file.exists(trf) && file.exists(kgf)) {
 # The lower row shows the independent CART cross-check: one classification tree
 # per framework, fitted to the same 121 x 50 cell-level class labels
 # (C3 versus all other classes), with the precipitation multiplier and
-# temperature change as predictors.
+# temperature change as predictors. The tree is binary, but each box is
+# labelled with the dominant real class (C0-C3) among its members, using the
+# member-level classes cached by 11f_cart_members.R. Without that cache the
+# boxes fall back to the binary C3/Other labels.
 smooth_surface <- function(d, n = 241) {
   fit <- mgcv::gam(p3_mar ~ s(dp, dt, k = 8, bs = "ts"),
                    data = d, family = binomial,
@@ -504,9 +507,17 @@ cart_layout <- function(fit) {
   nd$var <- as.character(fit$frame$var[nd$pos])
   nd$n   <- fit$frame$n[nd$pos]
   # yval2 packs [predicted class, class counts..., class probabilities...,
-  # nodeprob], so column 2 is the count of the first level ("C3").
-  nd$p3  <- fit$frame$yval2[nd$pos, 2] / nd$n
-  nd$cls <- ifelse(fit$frame$yval[nd$pos] == 1, "C3", "Other")
+  # nodeprob]. The counts give both the probability of the predicted class
+  # (shown in the node label) and the probability of C3 (used for the fill).
+  lev <- attr(fit, "ylevels")
+  if (is.null(lev)) lev <- levels(fit$frame$yval)
+  k <- length(lev)
+  cnt <- fit$frame$yval2[nd$pos, 2:(k + 1), drop = FALSE]
+  prob <- cnt / rowSums(cnt)
+  pred <- as.integer(fit$frame$yval[nd$pos])
+  nd$p_pred <- prob[cbind(seq_len(nrow(prob)), pred)]
+  nd$p3 <- prob[, match("C3", lev)]
+  nd$cls <- lev[pred]
 
   # Leaf order gives the horizontal placement; parents sit at the child mean.
   x <- numeric(n); leftmost <- 0L
@@ -526,9 +537,27 @@ cart_layout <- function(fit) {
 # probability of the vulnerable class, step branches, and the split rule on the
 # elbow. Node fill uses the same viridis scale as the probability surfaces
 # above, so one colourbar covers all four panels.
-cart_panel <- function(fit, tag) {
+cart_panel <- function(fit, tag, y_true = NULL) {
   lay <- cart_layout(fit)
   nd  <- lay$nodes
+
+  # The tree is fitted to the binary C3-versus-other contrast, but the boxes
+  # should show the real vulnerability class. Recover, for every node, the
+  # dominant class among its training members and that class's share.
+  if (!is.null(y_true)) {
+    leaf <- fit$where
+    desc_leaves <- function(k) {
+      ch <- lay$child[[k]]
+      if (!length(ch)) return(k)
+      unlist(lapply(ch, desc_leaves))
+    }
+    for (k in seq_len(nrow(nd))) {
+      lf  <- desc_leaves(k)
+      tab <- table(y_true[leaf %in% lf])
+      nd$cls[k]    <- names(tab)[which.max(tab)]
+      nd$p_pred[k] <- max(tab) / sum(tab)
+    }
+  }
 
   edges <- do.call(rbind, lapply(which(!nd$leaf), function(p) {
     do.call(rbind, lapply(lay$child[[p]], function(k) {
@@ -547,7 +576,7 @@ cart_panel <- function(fit, tag) {
                              format(nd$brk[p], trim = TRUE)))
   }))
 
-  nd$lab <- sprintf("%s\n%d%%", nd$cls, round(100 * nd$p3))
+  nd$lab <- sprintf("%s\n%d%%", nd$cls, round(100 * nd$p_pred))
   nd$ink <- ifelse(nd$p3 > 0.62, "black", "white")
   # A stump (a tree with no split) has no edges or split labels; keep the
   # layers well defined so the panel still draws.
@@ -617,13 +646,28 @@ if (file.exists(scf)) {
                      legend.key.width = ggplot2::unit(14, "mm"),
                      legend.key.height = ggplot2::unit(3, "mm"))
 
+    # Member-level classes from 11f_cart_members.R, so the leaves can show the
+    # actual vulnerability class instead of a catch-all "Other".
+    member_file <- file.path(DIR_FIG, "F14_cart_members.csv")
+    cart_members <- if (file.exists(member_file)) read_out(member_file) else NULL
+
     trees <- lapply(c("SPF", "CZIPEF"), function(f) {
       z <- s[s$framework == f, ]
-      fit <- rpart::rpart(cls ~ dp + dt, data = expand_cell_classes(z),
+      if (!is.null(cart_members)) {
+        d <- cart_members[cart_members$framework == f, , drop = FALSE]
+        d$cls_true <- factor(sprintf("C%d", d$cls), levels = sprintf("C%d", 0:3))
+        d$cls <- factor(ifelse(d$cls == 3L, "C3", "Other"),
+                        levels = c("C3", "Other"))
+        y_true <- d$cls_true
+      } else {
+        d <- expand_cell_classes(z)
+        y_true <- NULL
+      }
+      fit <- rpart::rpart(cls ~ dp + dt, data = d,
                           method = "class", minsplit = 30, maxdepth = 30,
                           cp = 0.005, xval = 10)
       cart_panel(fit, paste0(if (f == "SPF") "c.)" else "d.)",
-                             " ", f, ": classification tree"))
+                             " ", f, ": classification tree"), y_true)
     })
 
     g <- g_top / patchwork::wrap_plots(trees, ncol = 2) +

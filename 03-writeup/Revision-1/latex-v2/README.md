@@ -53,6 +53,14 @@ All 26 figure includes read the vector PDFs directly from
 old `media/media/` and `si/` copies were removed on 2026-11-28 so there is
 one figure source, not three.
 
+Fig. 8 (`F14_prevalence_surface`) also reads
+`02-outputs/revision/figures/F14_cart_members.csv`, the member-level
+vulnerability classes cached by `01-analysis/R/11f_cart_members.R`. That
+script replays the seeded scenario ensembles for catchment 06614800 so the
+CART boxes can show the real class (C0–C3) instead of a catch-all "Other";
+the replay matches the stored cell-level probabilities exactly. Re-run it
+only if the scenario inputs change.
+
 ## What changed vs the earlier pandoc build (`../latex/manuscript.tex`, removed 27 Nov 2026)
 
 - **Citations:** all 96 Zotero author–year text citations converted to
