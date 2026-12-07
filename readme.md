@@ -1,4 +1,4 @@
- [CONCEPT](./concept.md) | [README](./readme.md) | [TODO](./todo.md) | [UPDATE](./updates.md) | [HELP](./help.md) | [STATUS](./PROJECT_STATUS.md)
+ [README](./readme.md) | [FIGURES](./FIGURES.md) | [HELP](./help.md) | [STATUS](./PROJECT_STATUS.md) | [RUN SUMMARY](./RUN_SUMMARY.md)
 
 # CZIPEF — project structure
 
@@ -10,13 +10,12 @@ stale run logs), so the tree below is the complete working set.
 The project follows the toolkit standards archived in
 [`00_project-info/standards/`](00_project-info/standards/) (working file,
 file/folder management, scientific figure standard, figure-spec template, run
-summary, project-status template); how they map onto this tree is recorded in
-[`00_project-info/project_structure.md`](00_project-info/project_structure.md).
+summary, project-status template).
 Session-level status: [`PROJECT_STATUS.md`](PROJECT_STATUS.md); figure
 register: [`FIGURES.md`](FIGURES.md).
 
 ```
-├───📁 00_project-info        ← standards archive + structure map
+├───📁 00_project-info        ← standards archive
 ├───📁 01-analysis
 │   ├───📁 R                  ← revision pipeline (00_config … 10_figures, run_all.R)
 │   └───📁 data               ← catchment list, KG class table + classifier
@@ -24,13 +23,13 @@ register: [`FIGURES.md`](FIGURES.md).
 ├───📁 02-outputs
 │   ├───📁 revision           ← production products (run_all.R writes here)
 │   │   ├───📁 figures        ← data figures (Roboto 10 pt standard; PDF + PNG 300 dpi)
-│   │   └───📁 tables         ← T3–T9 auto-generated
+│   │   └───📁 tables         ← T3–T12, T5b and S1 auto-generated
 │   └───📁 reference          ← two legacy files used for the CART cross-check
 │
 ├───📁 03-writeup
 │   ├───📁 Revision-1         ← manuscript, review docs, notes, bibliography, LaTeX build
 │   │   ├───📁 latex-v2       ← ★ current build: real BibTeX, prior-art update,
-│   │   │   │                     synced captions (manuscript.pdf, 50 pp)
+│   │   │   │                     synced captions (manuscript.pdf, 54 pp)
 │   │   │   │   ├───📁 figure-spec ← conceptual .mmd/.svg sources + TYPOGRAPHY_SPEC
 │   │   │   │   └───📁 tables      ← booktabs sources for the result tables
 │   │   ├───📁 manuscript     ← R1 docx, Tables-R1, SI figures, cover letter
@@ -40,12 +39,9 @@ register: [`FIGURES.md`](FIGURES.md).
 │   ├───📁 prior-art          ← WOS search corpus + literature-gap notes
 │   └───📝 …
 │
-├───📝 FIGURES.md             ← ★ figure register + eight-line card per main figure
+├───📝 FIGURES.md             ← ★ figure register (16 main + 10 SI, exceptions)
 ├───📝 PROJECT_STATUS.md      ← standing status + session history (toolkit template)
-├───📝 concept.md             ← research idea, filled and current
 ├───📝 readme.md              ← this file
-├───📝 todo.md
-├───📝 updates.md             ← dated work journal
 ├───📝 help.md                ← ★ writing-session help (keypoints, cheat-sheet, figure map)
 └───📝 RUN_SUMMARY.md         ← newest-first run log
 ```

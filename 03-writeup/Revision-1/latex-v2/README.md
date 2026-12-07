@@ -4,7 +4,7 @@
 > simple-language summary, editor keypoints, number cheat-sheet, figure map.
 
 Rebuilt manuscript with (1) the full R1 docx content preserved, (2) real
-BibTeX citations (`natbib` + `references.bib`, 152 entries), (3) the
+BibTeX citations (`natbib` + `references.bib`, 122 entries), (3) the
 2022–2026 prior-art update in Introduction and Discussion, and (4) a
 sharpened three-way gap statement verified against a Web of Science search
 (1,277 records, `../../prior-art/PRIOR_ART_SEARCH.md`).

@@ -116,6 +116,45 @@ save_fig <- function(p, name, h_mm = 100) {
   msg("fig ", name)
 }
 
+# ---- Export a faceted map with one shared north arrow ------------------------
+# F9 allows the panels of one map to share a single arrow and scale bar when
+# orientation and scale are identical and the caption states the sharing. The
+# bar is drawn inside one panel by map_scale_bar(facets = ...); the arrow is a
+# grob, which facet data cannot restrict, so it is inserted into one panel cell
+# of the gtable once instead of being repeated in every panel.
+save_fig_shared_arrow <- function(g, name, h_mm, panel = "panel-1-1",
+                                  lon = -80.0, lat = 47.8, width_deg = 2.4) {
+  w <- FIG_W_MM / 25.4
+  h <- h_mm / 25.4
+  pp <- ggplot2::ggplot_build(g)$layout$panel_params[[1]]
+  xr <- pp$x.range
+  yr <- pp$y.range
+  midlat <- mean(range(ggplot2::map_data("state")$lat))
+  hdeg <- width_deg * NA_ASPECT / (1 / cos(midlat * pi / 180))
+  arrow <- grid::rasterGrob(
+    north_arrow_raster(),
+    x = (lon - xr[1]) / diff(xr),
+    y = (lat - yr[1]) / diff(yr),
+    width = width_deg / diff(xr),
+    height = hdeg / diff(yr),
+    just = "centre", interpolate = TRUE)
+  gt <- ggplot2::ggplotGrob(g)
+  i <- which(gt$layout$name == panel)
+  if (length(i) != 1L) {
+    stop("panel '", panel, "' not found in the gtable of ", name)
+  }
+  gt <- gtable::gtable_add_grob(
+    gt, arrow, t = gt$layout$t[i], l = gt$layout$l[i],
+    b = gt$layout$b[i], r = gt$layout$r[i], clip = "on",
+    name = "shared-north-arrow")
+  ggplot2::ggsave(file.path(DIR_FIG, paste0(name, ".pdf")), gt,
+                  width = w, height = h, device = grDevices::cairo_pdf,
+                  bg = "white")
+  ggplot2::ggsave(file.path(DIR_FIG, paste0(name, ".png")), gt,
+                  width = w, height = h, dpi = FIG_DPI, bg = "white")
+  msg("fig ", name)
+}
+
 # ---- Figure standard: panel labels ------------------------------------------
 # Bold "a.)", "b.)", ... at the upper-left corner of each panel. `facet` must
 # be the single faceting variable; labels follow the factor level order (or
@@ -181,11 +220,15 @@ map_base <- function() {
 # freesvg.org "north arrow" clipart (public domain), rasterised with rsvg and
 # wrapped in a grid grob so it can be positioned in map coordinates. The SVG
 # canvas is exactly the ink, so no trimming is needed.
-north_arrow_grob <- function(path = file.path(DIR_DATA, "north-arrow.svg")) {
+north_arrow_raster <- function(path = file.path(DIR_DATA, "north-arrow.svg"),
+                               width = 900) {
   tmp <- tempfile(fileext = ".png")
   on.exit(unlink(tmp), add = TRUE)
-  rsvg::rsvg_png(path, tmp, width = 900)
-  grid::rasterGrob(png::readPNG(tmp), interpolate = TRUE)
+  rsvg::rsvg_png(path, tmp, width = width)
+  png::readPNG(tmp)
+}
+north_arrow_grob <- function(path = file.path(DIR_DATA, "north-arrow.svg")) {
+  grid::rasterGrob(north_arrow_raster(path), interpolate = TRUE)
 }
 NA_ASPECT <- 929.51 / 642.41   # height / width of the SVG viewBox
 
@@ -205,8 +248,13 @@ map_north_arrow <- function(lon = -80.0, lat = 47.8, width_deg = 2.4) {
 # Zebra scale bar: `total_km` split into alternating black/white segments,
 # drawn at `lat` so the degree-to-km conversion is correct there. Returns the
 # layers so any CONUS map can add it with `+ map_scale_bar()`.
+#
+# `facets` restricts the bar to one panel of a faceted map: pass a named list of
+# the facet values for that panel, e.g. list(framework = lv[1]). The panels may
+# then share one bar when orientation and scale are identical, as allowed by
+# Figure Standard F9, provided the caption states the sharing.
 map_scale_bar <- function(lon = -125.0, lat = 26.0, total_km = 1000,
-                          n_seg = 4) {
+                          n_seg = 4, facets = NULL) {
   km_per_deg_lon <- 111.32 * cos(lat * pi / 180)
   seg_deg <- (total_km / n_seg) / km_per_deg_lon
   sb <- data.frame(
@@ -215,6 +263,17 @@ map_scale_bar <- function(lon = -125.0, lat = 26.0, total_km = 1000,
     ymin = lat, ymax = lat + 0.55,
     fill = rep(c("black", "white"), length.out = n_seg)
   )
+  lb <- data.frame(
+    x = lon + (total_km / 2) / km_per_deg_lon,
+    y = lat + 0.55 + 1.00,
+    label = paste0(total_km, " km")
+  )
+  if (!is.null(facets)) {
+    for (nm in names(facets)) {
+      sb[[nm]] <- facets[[nm]]
+      lb[[nm]] <- facets[[nm]]
+    }
+  }
   list(
     ggplot2::geom_rect(data = sb,
                        ggplot2::aes(xmin = xmin, xmax = xmax,
@@ -222,9 +281,10 @@ map_scale_bar <- function(lon = -125.0, lat = 26.0, total_km = 1000,
                        inherit.aes = FALSE, colour = "black",
                        linewidth = 0.25, show.legend = FALSE),
     ggplot2::scale_fill_identity(),
-    ggplot2::annotate("text", x = lon + (total_km / 2) / km_per_deg_lon,
-                      y = lat - 0.55, label = paste0(total_km, " km"),
-                      size = 8 / ggplot2::.pt, vjust = 1)
+    ggplot2::geom_text(data = lb,
+                       ggplot2::aes(x = x, y = y, label = label),
+                       inherit.aes = FALSE, size = 8 / ggplot2::.pt,
+                       vjust = 0)
   )
 }
 
@@ -402,7 +462,7 @@ if (file.exists(mapf)) {
                    legend.direction = "horizontal",
                    legend.box = "horizontal",
                    strip.text.y = ggplot2::element_text(angle = 0))
-  save_fig(g, "F4b_kg_delta_change_map", 125)
+  save_fig_shared_arrow(g, "F4b_kg_delta_change_map", 125, panel = "panel-1-1")
 }
 
 # ---- F5 KG scenario transition map (supplementary) ---------------------------
@@ -768,7 +828,9 @@ if (file.exists(cf) && file.exists(kgf)) {
                      legend.position = "right",
                      plot.margin = ggplot2::margin(8, 4, 4, 4))
   }
-  p1 <- diff_map(d[d$panel == levels(d$panel)[1], ], levels(d$panel)[1])
+  p1 <- diff_map(d[d$panel == levels(d$panel)[1], ], levels(d$panel)[1]) +
+    map_scale_bar() +
+    map_north_arrow()
   p2 <- diff_map(d[d$panel == levels(d$panel)[2], ], levels(d$panel)[2])
   p3 <- diff_map(d[d$panel == levels(d$panel)[3], ], levels(d$panel)[3])
   g <- (p1 + p2 + p3 + patchwork::guide_area()) +
@@ -801,6 +863,7 @@ if (file.exists(cf) && file.exists(kgf)) {
     g <- ggplot2::ggplot(long, ggplot2::aes(lon, lat, colour = p_threshold)) +
       map_base() +
       ggplot2::geom_point(size = 1.5, alpha = 0.9) +
+      map_scale_bar(facets = list(framework = levels(long$framework)[1])) +
       ggplot2::scale_colour_viridis_c(
         name = "Precipitation threshold (\u2212)", limits = c(0.4, 1),
         option = "viridis",
@@ -815,7 +878,7 @@ if (file.exists(cf) && file.exists(kgf)) {
       ggplot2::theme(legend.position = "bottom",
                      legend.direction = "horizontal",
                      legend.box = "horizontal")
-    save_fig(g, "F8b_threshold_map", 88)
+    save_fig_shared_arrow(g, "F8b_threshold_map", 88, panel = "panel-1-1")
   }
 }
 

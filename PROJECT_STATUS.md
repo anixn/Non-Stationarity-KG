@@ -4,10 +4,10 @@
 > the research question, progress, findings, problems and next steps,
 > readable without code or terminal logs.
 
-**Last updated:** 2026-11-28 08:56\
+**Last updated:** 2026-12-07\
 **Overall status:** Manuscript preparation (analysis complete)\
-**Current stage:** figures rebuilt to standard v2, single figure folder, vector manuscript build\
-**Last working session:** 20261128
+**Current stage:** Revision 1 audited against the standards; six defects fixed; maps and both builds regenerated 2026-12-07\
+**Last working session:** 20261207
 
 ---
 
@@ -48,13 +48,13 @@ A full simple-language brief is in [`help.md`](help.md).
 
 | Research stage | Status | Short explanation |
 |---|---|---|
-| Research design | Completed | CZIPEF vs SPF over a 121-cell scenario grid; documented in `concept.md` and Methods |
+| Research design | Completed | CZIPEF vs SPF over a 121-cell scenario grid; documented in the Methods |
 | Data acquisition | Completed | CAMELS-US (Caravan formatting) + HydroATLAS attributes; 332 candidates selected |
 | Data preparation | Completed | 1° selection list, forcing units corrected (PET conversion), documented in the pipeline README |
 | Analysis and modelling | Completed | Production run 19–20 Nov 2026; 222 of 332 catchments pass; stages 02–09 zero failures |
 | Validation and uncertainty | Completed | Split-sample both directions, moving-window drift, isotonic+logistic thresholds with CART cross-check, binomial bootstrap, PRCC/Sobol |
-| Figures and tables | Completed | Tables T3–T9 auto-generated; all 19 data figures rebuilt 2026-11-28 to the v2 element-size table; all 14 main + 10 SI figures included as vector PDFs |
-| Manuscript | In progress | latex-v2 rebuilt 2026-11-28 (50 pp, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run |
+| Figures and tables | Completed | Tables 3–12 and S1 auto-generated; all 19 data figures rebuilt 2026-12-07; 16 main + 10 SI figures included as vector PDFs; register in `FIGURES.md` |
+| Manuscript | In progress | latex-v2 rebuilt 2026-12-07 (54 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
 
 ## 4. Data and resources
 
@@ -122,6 +122,62 @@ tables in `02-outputs/revision/tables/` (see the cheat-sheet in `help.md`).
 
 ## 7. Latest working session
 
+**Date:** 20261207\
+**Session objective:** Audit the Revision-1 manuscript against the toolkit standards; fix every
+FAIL; regenerate the map figures and both builds; bring the project documents back in line.\
+**Session outcome:** Completed
+
+### Work completed
+
+- Audited `manuscript_body.tex`, the eleven table files, the figures and the bibliography against
+  WORKFLOW, WRITING, FIGURES, PRIOR_ART and VERIFICATION; the record is
+  `03-writeup/Revision-1/AUDIT-manuscript-2026-12-07.md` (23 defects, 91-row claim ledger, five
+  unverifiable items).
+- Fixed the six FAILs: the threshold range is now given per framework; the Fig. 16 sample and the
+  conclusion are qualified as non-extrapolated with the extrapolated subset reported; the
+  highest-threshold attribution was corrected (Dakotas/Minnesota/Nebraska, two outliers in New
+  Mexico); the k1 count was corrected; the two em dashes were removed; map furniture was added.
+- Maps: one north arrow and one scale bar per multi-panel figure instead of one per panel; Fig. 7
+  carries the arrow only, by authorial decision, recorded as exception E1 in `FIGURES.md`; the
+  scale label sits above the bar with a 1.0-degree gap.
+- Re-created the root figure register (`FIGURES.md`): 26 figures, inputs, native sizes, map
+  projection note and recorded exceptions.
+- Rebuilt `manuscript.pdf` (54 pp) and `manuscript_trackchanges.pdf` (59 pp).
+- Synced `readme.md`, `help.md`, this file, the LaTeX build README and the pipeline README to the
+  current figure, table, page and bibliography counts.
+
+### Files created
+
+| File and location | Purpose |
+|---|---|
+| `03-writeup/Revision-1/AUDIT-manuscript-2026-12-07.md` | Audit record: defects, claim ledger, unverifiables, re-audit triggers, fix log |
+| `FIGURES.md` (re-created) | Live figure register, 16 main + 10 SI |
+
+### Problems and errors
+
+- The candidate list cannot be reproduced from the stated one-catchment-per-1-degree-cell rule:
+  332 catchments occupy 268 distinct cells and the selection script is absent (audit AM-20,
+  unverified). No other blocking problem.
+
+### Verification performed
+
+- Every headline number in the abstract, key points and conclusions recomputed from
+  `02-outputs/revision/**` and `02-outputs/revision_strict/**` and reproduced.
+- 122 in-text citation keys = 122 bibliography entries, none missing or uncited; the 21 references
+  dated 2023 or later resolved against Crossref.
+- Both builds: zero undefined references or citations, zero overfull boxes, zero em dashes.
+- The manuscript PDF was checked to embed the current figure files (form content matches the
+  standalone figures), and each regenerated map was compared with its previous render.
+
+### Decisions made
+
+- Multi-panel maps share one arrow and one bar, in the first panel, as F9 permits when the sharing
+  is stated in the caption; Fig. 7 keeps the arrow only.
+- The 16 open WARN items in the audit are accepted for now (none changes a conclusion) and are
+  listed in §8.
+
+### Previous session — 2026-11-28
+
 **Date:** 20261128\
 **Session objective:** Adopt the new standards copied into
 `00_project-info/standards/`; rebuild all figures to the v2 element-size
@@ -149,7 +205,8 @@ table; consolidate duplicate figure copies; rebuild the manuscript.\
   publication folder and switched them from PNG to vector PDF.
 - Created the live figure register `FIGURES.md` at the repository root
   (14 main + 10 supplementary rows, one eight-line card per main figure) and
-  removed the old register from `latex-v2/figure-spec/`.
+  removed the old register from `latex-v2/figure-spec/`. The file was not
+  present on 2026-12-07 and was re-created then; see the 2026-12-07 session.
 - Rewrote `TYPOGRAPHY_SPEC.md`, the `figure-spec/README.md`, the LaTeX build
   README, `readme.md`, `help.md` and `00_project-info/project_structure.md`
   to the new figure scheme and paths.
@@ -327,6 +384,7 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 | Medium | Cover letter draft from `help.md` §2 | Submission requirement | Pending |
 | Medium | Optional Hamon-PET robustness run | Reviewer-flagged robustness check | Pending; separate full run (~1 day compute) |
 | Low | Re-render a conceptual diagram only if its `.mmd` source changes | Keep the SVG/PDF/PNG in sync | Current |
+| Low | Review the 16 open warnings in `03-writeup/Revision-1/AUDIT-manuscript-2026-12-07.md` | Manuscript polish; none affects the conclusions | Pending; author's call |
 
 ## 9. Next recommended steps
 
@@ -397,6 +455,20 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 
 ## 13. Session history
 
+### 20261207 — Manuscript audited; six FAILs fixed; maps and builds regenerated
+
+- **Objective:** audit Revision 1 against the standards, fix every FAIL, regenerate the maps and
+  both builds, and correct the project documents.
+- **Work completed:** audit record with 23 defects and a 91-row claim ledger; six FAILs fixed
+  (threshold range, Fig. 16 sample and conclusion, high-threshold attribution, k1 count, em
+  dashes, map furniture); one shared arrow/bar per multi-panel map, no bar in Fig. 7 (exception
+  E1); register re-created; both PDFs rebuilt (54 pp clean, 59 pp tracked).
+- **Results:** no number or conclusion changed; the text no longer contradicts its own tables.
+- **Problems:** the 1-degree candidate selection cannot be reproduced (missing Step01 script);
+  recorded as unverified.
+- **Decisions:** Fig. 7 arrow only; 16 audit warnings accepted as not affecting conclusions.
+- **Next steps:** see §9.
+
 ### 20261128 — Figures rebuilt to standard v2; one figure folder; vector manuscript
 
 - **Objective:** adopt the new standards copied into
@@ -449,8 +521,8 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 
 ## Instructions for maintaining this file
 
-- **Start of session:** read `readme.md`, this file, and
-  `00_project-info/project_structure.md`; inspect relevant files before
+- **Start of session:** read `readme.md`, `FIGURES.md`, this file, and the
+  standards in `00_project-info/standards/`; inspect relevant files before
   assuming project state.
 - **End of session:** update Sections 3, 6, 7, 8 and the session history
   (newest first) before reporting the session as complete. Never invent
