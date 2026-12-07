@@ -595,6 +595,7 @@ Verification: `F4b_kg_delta_change_map.pdf` still has 1 embedded image (the arro
 | `03-writeup/Revision-1/latex-v2/manuscript_trackchanges.pdf` | rebuilt, 59 pp |
 | `FIGURES.md` | re-created: 26 figures with sources, inputs and native sizes; map projection note (AM-15); exceptions E1 and E2 (AM-26) |
 | `readme.md`, `help.md`, `PROJECT_STATUS.md`, `01-analysis/R/README.md`, `03-writeup/Revision-1/latex-v2/README.md` | stale counts, dead links and the missing structure-map reference corrected (AM-22) |
+| `01-analysis/R/12_threshold_mitigation.R`, `13_hindcast_physio_matched.R`, `14b_variant_threshold_summary.R` and their outputs and logs; six LaTeX build artefacts | removed as unused: nothing in the manuscript, the tables, the figures, `run_all.R` or `run_strict_screen.R` read them; `14_variant_thresholds.R` header corrected to describe its two subset modes |
 
 Nothing under `00_project-info/standards/` was touched by the fix pass.
 

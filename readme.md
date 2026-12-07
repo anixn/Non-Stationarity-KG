@@ -4,8 +4,9 @@
 
 Revision 1 of HYDROL72949. The analysis lives in `01-analysis/R/`; nothing else
 in the project is executable. Superseded code and outputs were removed on
-20 Nov 2026 and 27 Nov 2026 (old multi-country data files, pandoc LaTeX build,
-stale run logs), so the tree below is the complete working set.
+20 Nov 2026, 27 Nov 2026 and 7 Dec 2026 (old multi-country data files, pandoc
+LaTeX build, stale run logs, three unused analysis branches and their outputs),
+so the tree below is the complete working set.
 
 The project follows the toolkit standards archived in
 [`00_project-info/standards/`](00_project-info/standards/) (working file,

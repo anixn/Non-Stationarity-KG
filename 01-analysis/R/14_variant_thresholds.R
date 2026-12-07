@@ -4,9 +4,12 @@
 # Recompute vulnerability thresholds for the Partial and KS-conditioned CZIPEF
 # variants, then compare them with the observed thresholds and with SPF/CZIPEF.
 #
-# To keep the run tractable, use a pre-specified subset:
-#   - observed MAR threshold is plausible and NOT extrapolated
-#   - top 10 catchments by frac_changed (highest exposure to KG class change)
+# To keep the run tractable, use a pre-specified subset of the catchments whose
+# observed MAR threshold is plausible and NOT extrapolated. The subset is chosen
+# by TSFT_VARIANT_SUBSET (MODE):
+#   under    : top 10 by positive SPF bias (p_thr_iso_spf - p_obs) - the version
+#              reported in the manuscript (Fig. 16, Table 12)
+#   exposure : top 10 by frac_changed (highest exposure to KG class change)
 #
 # Full-period behavioural sets are used (as in the main scenario experiment), but
 # the destination pools are rebuilt leave-one-catchment-out.
@@ -18,12 +21,9 @@
 #   KS       : replace only parameters with KS D(source, destination) >= 0.3
 #
 # Outputs (02-outputs/revision/validation/observed_thresholds/):
-#   variant_threshold_catchments.csv
-#   variant_threshold_cells.csv
-#   variant_thresholds.csv
-#   variant_threshold_validation.csv
-#   variant_threshold_summary.csv
-#   variant_threshold.png
+#   variant_<mode>_catchments.csv, _cells.csv, _thresholds.csv, _validation.csv,
+#   _summary.csv, and variant_<mode>.png.
+# 14c_variant_under_summary.R summarises the under mode.
 # =============================================================================
 
 if (!exists("PROJ") || !exists("require_pkgs", mode = "function")) {

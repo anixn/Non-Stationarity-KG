@@ -145,6 +145,10 @@ FAIL; regenerate the map figures and both builds; bring the project documents ba
 - Rebuilt `manuscript.pdf` (54 pp) and `manuscript_trackchanges.pdf` (59 pp).
 - Synced `readme.md`, `help.md`, this file, the LaTeX build README and the pipeline README to the
   current figure, table, page and bibliography counts.
+- Cleaned the tree: removed three unused analysis branches (`12_threshold_mitigation.R`,
+  `13_hindcast_physio_matched.R`, `14b_variant_threshold_summary.R`), their outputs and logs, and
+  the tracked LaTeX `.aux`/`.log`/`.blg` files. Nothing in the manuscript, tables, figures or
+  `run_all.R`/`run_strict_screen.R` read any of them; `git` history keeps the removed work.
 
 ### Files created
 
@@ -467,6 +471,8 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 - **Problems:** the 1-degree candidate selection cannot be reproduced (missing Step01 script);
   recorded as unverified.
 - **Decisions:** Fig. 7 arrow only; 16 audit warnings accepted as not affecting conclusions.
+- **Cleanup:** three unused analysis branches and their outputs removed, together with the
+  tracked LaTeX build artefacts; the tree is now the complete working set.
 - **Next steps:** see §9.
 
 ### 20261128 — Figures rebuilt to standard v2; one figure folder; vector manuscript
