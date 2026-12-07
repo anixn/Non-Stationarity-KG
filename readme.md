@@ -76,4 +76,4 @@ the run (for example `TSFT_STAGES=10` to redraw figures only).
 - `02-outputs/reference/` holds exactly two inputs for the CART cross-check
   (`CART/ORIG/MAR_DP_DT.csv` and `Step05_BhvPsets_205.RData`). If the
   cross-check is dropped, stage 08 skips it automatically and the folder can go.
-- Project size is ~92 MB, down from ~1.4 GB before the revision.
+- Project size is ~110 MB of tracked files (about 135 MB on disk, including the ignored strict-screen intermediates), down from ~1.4 GB before the revision.
