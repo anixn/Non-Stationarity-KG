@@ -38,5 +38,4 @@ Thumbs.db
 # macOS
 .DS_Store
 
-# Regenerable member-level scenario classes (07_scenarios.R; ~8 KB per catchment)
-02-outputs/revision/scenarios/members/
+# Member-level scenario classes are committed during long runs so a machine loss does not lose compute time; they are regenerable and can be dropped later.
