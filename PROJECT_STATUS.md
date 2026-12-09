@@ -4,7 +4,7 @@
 > the research question, progress, findings, problems and next steps,
 > readable without code or terminal logs.
 
-**Last updated:** 2026-12-07\
+**Last updated:** 2026-12-10\
 **Overall status:** Manuscript preparation (analysis complete)\
 **Current stage:** Revision 1 audited against the standards; six defects fixed; maps and both builds regenerated 2026-12-07\
 **Last working session:** 20261207
