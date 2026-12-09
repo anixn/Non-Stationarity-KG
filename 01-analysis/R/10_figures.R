@@ -1085,8 +1085,8 @@ if (file.exists(cf)) {
       ggplot2::geom_boxplot(width = 0.62, outlier.size = 0.4, linewidth = 0.3) +
       ggplot2::scale_fill_manual(values = PAL_FRAMEWORK, name = "Framework") +
       ggplot2::labs(x = NULL,
-                    y = "Cells where the parameter sets\ndisagree on class 3 (%)",
-                    title = "a.) Parameter dependence of the class") +
+                    y = "Cells with disagreeing\nparameter sets (%)",
+                    title = "a.) Parameter dependence") +
       theme_publication()
 
     b <- rbind(wrap("band_width_spf", "SPF"),
@@ -1097,8 +1097,8 @@ if (file.exists(cf)) {
       ggplot2::geom_boxplot(width = 0.62, outlier.size = 0.4, linewidth = 0.3) +
       ggplot2::scale_fill_manual(values = PAL_FRAMEWORK, name = "Framework") +
       ggplot2::labs(x = "Indicator",
-                    y = "Width of the 5-95% parameter\nband in the \u0394P threshold",
-                    title = "b.) Parameter band of the threshold") +
+                    y = "Band width of the threshold\n(\u0394P, 5-95 %)",
+                    title = "b.) Threshold band") +
       theme_publication()
     g <- pa + pb + patchwork::plot_layout(guides = "collect") &
       ggplot2::theme(legend.position = "bottom")

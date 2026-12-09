@@ -54,7 +54,7 @@ A full simple-language brief is in [`help.md`](help.md).
 | Analysis and modelling | Completed | Production run 19–20 Nov 2026; 222 of 332 catchments pass; stages 02–09 zero failures |
 | Validation and uncertainty | Completed | Split-sample both directions, moving-window drift, prevalence-crossing + logistic thresholds with CART cross-check, binomial bootstrap and a parameter-set band, PRCC/Sobol |
 | Figures and tables | Completed | Tables 3–12 and S1 auto-generated; all 19 data figures rebuilt 2026-12-07; 16 main + 10 SI figures included as vector PDFs; register in `FIGURES.md` |
-| Manuscript | In progress | latex-v2 rebuilt 2026-12-09 (55 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
+| Manuscript | In progress | latex-v2 rebuilt 2026-12-10 (56 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
 
 ## 4. Data and resources
 
@@ -435,7 +435,9 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
   `08_thresholds.R` resamples them (B = 300) for a 5–95 % band and records the
   share of cells where the sets disagree on the class. The binomial interval
   describes sampling noise at fixed sets; the band describes dependence on which
-  sets were drawn.
+  sets were drawn. Production (2026-12-10): MAR band 0.021 (SPF) and 0.022
+  (CZIPEF), LFI 0.28/0.24, MAMF 0.20/0.19. On the framework difference
+  (`08b`), the band excludes zero in 131 of the 157 changed catchments (83 %).
 - **The prevalence estimator is named for what it does** (2026-12-09). The code
   interpolates the marginal prevalence crossing and fits no isotonic
   regression; a genuine `stats::isoreg()` fit would leave the median unchanged

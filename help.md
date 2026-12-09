@@ -3,7 +3,7 @@
 # Writing-Session Help — CZIPEF Revision 1
 
 > The one document to keep open while writing or revising the manuscript.
-> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (55 pp, buildable, zero unresolved citations).
+> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (56 pp, buildable, zero unresolved citations).
 > Every number below is traceable to a pipeline table in `latex-v2/tables/`.
 
 ---

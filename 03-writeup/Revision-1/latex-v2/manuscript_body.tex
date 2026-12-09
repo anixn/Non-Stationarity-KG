@@ -451,6 +451,8 @@ Panels (c) and (d) repeat the exercise with an independent cross-check: a classi
 
 Fig. 9 maps the precipitation threshold for MAR under the two frameworks, SPF (left) and CZIPEF (right). Each circle is a catchment and its colour gives the threshold. \rep{Across the 222 catchments the thresholds range from 0.59 to 0.99 under SPF and from 0.52 to 0.92 under CZIPEF; under SPF the median is 0.75 and the interquartile range is 0.71-0.79, so a typical catchment enters the most vulnerable class after a 20-30\% reduction in precipitation.}{Across the 222 catchments the thresholds range from 0.52 to 0.99, with a median of 0.75 and an interquartile range of 0.71-0.79 under SPF, so a typical catchment enters the most vulnerable class after a 20-30\% reduction in precipitation.} A threshold of 0.9 or more, where a reduction of only about 10\% is enough, occurs in 14 catchments under SPF but in only one under CZIPEF. Both panels share the same broad spatial pattern, as expected, because both use the same observed climate and the same pools of behavioural parameter sets; Tables 7 and 8 give the thresholds and their identifiability for all three indicators, and the difference between the frameworks is examined in Figs. 10 and 11. \ins{For MAR, temperature thresholds are identifiable in 2.3\% (CZIPEF) and 6.8\% (SPF) of catchments, whereas for LFI and MAMF they are identifiable in 32--46\% (Table 8). Temperature is therefore a conditioning variable for the supplementary indicators but not a threshold variable for MAR.}
 
+\ins{The threshold is a marginal estimate, so its resolution is measured directly (Fig. S11). Resampling the 50 behavioural sets moves the MAR threshold by a median 5--95\% band of 0.021 under SPF and 0.022 under CZIPEF, about a fifth of one scenario cell, and the sets disagree on the class in a median 17\% and 23\% of cells respectively. For LFI and MAMF the bands are an order of magnitude wider (median 0.28 and 0.20 in the precipitation multiplier) and the sets disagree in almost every cell, which is the parameter-side reason those thresholds are rarely identifiable. Applied to the difference between the two frameworks, the joint resampling gives a median band of 0.019 for a typical changed catchment against a median absolute difference of 0.024, and the band excludes zero in 131 of the 157 catchments whose threshold differs (83\%). The framework effect is therefore resolvable against parameter noise in most, but not all, of the catchments where it appears; the remaining differences are smaller than the ensemble can resolve.}
+
 \begin{table}[H]
 \centering
 \caption*{Table 7 Precipitation and temperature thresholds by indicator and framework. The precipitation multiplier is the value at which Class 3 becomes most likely; in the model scenarios the probability of C3 falls with the multiplier for all indicators, so a higher threshold means C3 is reached under wetter conditions. The observed MAMF threshold can lie on either side of the baseline, so the multiplier is not a common vulnerability scale across indicators.}
@@ -474,7 +476,7 @@ The scatter around this pattern shows that baseline aridity alone does not deter
 \begin{figure}
 \centering
 \includegraphics[width=\linewidth,keepaspectratio]{02-outputs/revision/figures/F8_threshold_scatter.pdf}
-\caption{SPF against CZIPEF precipitation thresholds by indicator: MAR (primary), LFI and MAMF (supplementary). Grey circles are catchments, the red dashed line is the 1:1 line and the blue line is the ordinary least squares fit (for MAR: y = 0.505 + 0.309x, R$^2$ = 0.14, n = 217).}
+\caption{SPF against CZIPEF precipitation thresholds by indicator: MAR (primary), LFI and MAMF (supplementary). Grey circles are catchments, the red dashed line is the 1:1 line and the blue line is the ordinary least squares fit (for MAR: y = 0.505 + 0.309x, R$^2$ = 0.14, n = 217). Grey bars give the 5--95\% parameter band of each threshold, obtained by resampling the 50 behavioural sets.}
 \end{figure}
 
 The scatter plots in Fig. 10 compare the SPF threshold (x-axis) with the CZIPEF threshold (y-axis) for the three indicators. For the primary indicator, each grey point is a catchment, the red dashed line is the 1:1 reference and the blue line is the ordinary least squares fit. The regression is y = 0.505 + 0.309x with R$^2$ = 0.14 (n = 217, p \textless{} 0.001), a weak positive association between the two thresholds. The slope of 0.309 shows that a 0.1 increase in the SPF threshold corresponds to only about a 0.03 increase in the CZIPEF threshold, and points lie on both sides of the 1:1 line (38\% above, 34\%
@@ -708,5 +710,11 @@ Three operational extensions follow directly from the recent literature. First, 
 \centering
 \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{02-outputs/revision/figures/F12_threshold_identifiability.pdf}
 \caption*{Figure S10 Share of catchments with an identifiable precipitation and temperature threshold for each indicator and framework.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{02-outputs/revision/figures/F15_parameter_dependence.pdf}
+\caption*{Figure S11 Parameter dependence of the vulnerability class. (a) Share of scenario cells in which the 50 behavioural sets disagree on class 3, by indicator and framework; (b) width of the 5--95\% parameter band of the precipitation threshold. Boxes give the interquartile range and median across catchments, whiskers extend to 1.5 times the interquartile range, and points are outliers.}
 \end{figure}
 \end{document}

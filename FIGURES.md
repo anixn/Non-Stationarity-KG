@@ -25,7 +25,7 @@ SVG-derived and are scaled down by the manuscript, so their native sizes are lar
 | 7 | `F4b_kg_delta_change_map` | map (12 panels) | `10_figures.R` | `02-outputs/revision/kg/kg_map_levels.csv` | 159.8 × 124.9 | final, 2026-12-07 — **exception, see below** |
 | 8 | `F14_prevalence_surface` | mixed (2 maps + 2 CART panels) | `10_figures.R` | `02-outputs/revision/scenarios/cells_all.csv`, `02-outputs/revision/figures/F14_cart_members.csv` | 159.8 × 164.7 | final, 2026-12-09 — CART panel titles state the two predictors |
 | 9 | `F8b_threshold_map` | map (2 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv`, `02-outputs/revision/kg/kg_baseline.csv` | 159.8 × 87.8 | final, 2026-12-07 |
-| 10 | `F8_threshold_scatter` | data (3 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv` | 159.8 × 67.7 | final, 2026-12-07 |
+| 10 | `F8_threshold_scatter` | data (3 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv` | 159.8 × 67.7 | final, 2026-12-10 — parameter band added |
 | 11 | `F9_threshold_difference_map` | map (3 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv`, `02-outputs/revision/kg/kg_baseline.csv` | 159.8 × 124.9 | final, 2026-12-07 |
 | 12 | `F13_parameter_cdf` | data (12 panels) | `10_figures.R` | `02-outputs/revision/pools/pools.rds` | 159.8 × 149.9 | final, 2026-12-07 |
 | 13 | `F10_sensitivity` | data (6 panels) | `10_figures.R` | `02-outputs/revision/sensitivity/prcc_*.csv`, `sobol_*.csv` | 159.8 × 175.0 | final, 2026-12-07 |
@@ -47,6 +47,7 @@ SVG-derived and are scaled down by the manuscript, so their native sizes are lar
 | S8 | `F10b_sensitivity_LFI_MAMF` | data | `10_figures.R` | `02-outputs/revision/sensitivity/prcc_*.csv`, `sobol_*.csv` | 159.8 × 205.0 | final, 2026-12-07 |
 | S9 | `F11_uncertainty` | data | `10_figures.R` | `02-outputs/revision/sensitivity/uncertainty.csv` | 159.8 × 81.8 | final, 2026-12-07 |
 | S10 | `F12_threshold_identifiability` | data | `10_figures.R` | `02-outputs/revision/tables/T7_threshold_identifiability.csv` | 159.8 × 69.8 | final, 2026-12-07 |
+| S11 | `F15_parameter_dependence` | data (2 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv` | 159.8 × 70.0 | final, 2026-12-10 |
 
 ## Map furniture
 

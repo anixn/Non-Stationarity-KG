@@ -30,7 +30,7 @@ register: [`FIGURES.md`](FIGURES.md).
 ├───📁 03-writeup
 │   ├───📁 Revision-1         ← manuscript, review docs, notes, bibliography, LaTeX build
 │   │   ├───📁 latex-v2       ← ★ current build: real BibTeX, prior-art update,
-│   │   │   │                     synced captions (manuscript.pdf, 55 pp)
+│   │   │   │                     synced captions (manuscript.pdf, 56 pp)
 │   │   │   │   ├───📁 figure-spec ← conceptual .mmd/.svg sources + TYPOGRAPHY_SPEC
 │   │   │   │   └───📁 tables      ← booktabs sources for the result tables
 │   │   ├───📁 manuscript     ← R1 docx, Tables-R1, SI figures, cover letter

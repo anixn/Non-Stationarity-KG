@@ -1,0 +1,8 @@
+"indicator","framework","n_thresholds","n_bands","band_median","band_q25","band_q75","band_lt_one_cell","frac_mixed_median"
+"mar","SPF",222,222,0.0211,0.0167,0.0258,100,0.174
+"mar","CZIPEF",217,220,0.0217,0.0176,0.029,99.5,0.227
+"lfi","SPF",57,131,0.2751,0.186,0.469,9.9,1
+"lfi","CZIPEF",53,136,0.2387,0.1158,0.3787,22.8,1
+"mamf","SPF",22,91,0.1976,0.0966,0.2832,26.4,0.876
+"mamf","CZIPEF",26,101,0.1887,0.1023,0.2853,24.8,0.942
+"mar (SPF-CZIPEF difference)","paired",217,217,0.0191,0,0.0285,100,NA
