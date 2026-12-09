@@ -122,10 +122,30 @@ tables in `02-outputs/revision/tables/` (see the cheat-sheet in `help.md`).
 
 ## 7. Latest working session
 
-**Date:** 20261207\
-**Session objective:** Audit the Revision-1 manuscript against the toolkit standards; fix every
-FAIL; regenerate the map figures and both builds; bring the project documents back in line.\
+**Date:** 20261209–20261210\
+**Session objective:** Correct the parameter-set omission across the analysis: store member-level
+classes, add the parameter band and the difference band, audit every validation number, correct
+Figs. 5 and 8, and rebuild the manuscript.\
 **Session outcome:** Completed
+
+### Work completed (2026-12-09/10)
+
+- `07_scenarios.R` now writes `scenarios/members/<id>.rds` (framework × cell × parameter set ×
+  indicator class), resumes from those files, and took 222 of 222 catchments across three runs.
+- `08_thresholds.R` adds `p_lo_par`, `p_hi_par`, `band_width`, `frac_mixed`; every pre-existing
+  threshold value is unchanged (`max |diff| = 0` on 1,332 rows). `08b_difference_band.R` adds the
+  joint band on the SPF–CZIPEF difference with a `resolved` flag; `08c_band_summary.R` summarises
+  both. Production: MAR band 0.021/0.022, difference band 0.019, 131 of 157 changed catchments
+  resolved (83 %).
+- Full validation audit (§11 of `VALIDATION_LOG.md`): seven corrections, none changing a
+  conclusion; `11g`/`11h` regenerate the regime and singleton-exclusion outputs.
+- Fig. 5 relabelled (prevalence crossing, parameter band) and re-rendered; Fig. 8 CART titles and
+  caption; Fig. 10 parameter bars; new Fig. S11. Manuscript rebuilt at 56 pp with 0 errors and 0
+  overfull boxes.
+- Study flowchart (pele + R Markdown) added under `notes/flowchart/`.
+- 222 member files committed so a machine loss does not lose the compute.
+
+### Previous session (2026-12-07)
 
 ### Work completed
 
