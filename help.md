@@ -3,7 +3,7 @@
 # Writing-Session Help — CZIPEF Revision 1
 
 > The one document to keep open while writing or revising the manuscript.
-> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (54 pp, buildable, zero unresolved citations).
+> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (55 pp, buildable, zero unresolved citations).
 > Every number below is traceable to a pipeline table in `latex-v2/tables/`.
 
 ---
@@ -42,7 +42,7 @@
 ## 2. The 3–4 keypoints for the editor (cover letter / highlights)
 
 1. **First framework that closes a documented three-way gap.** Transferability studies quantify performance loss but don't redefine parameters; time-varying methods anchor drift to time/record, not to an interpretable class; the KG-projection literature stops at the climate surface. CZIPEF is the first to propagate **Köppen–Geiger zone transitions into hydrological parameterization and vulnerability thresholds** (Introduction gap paragraph; Discussion 5.1–5.2 comparisons).
-2. **Large-sample, validated evidence.** 222 catchments, behavioural calibration (KGE ≥ 0.5, |PBIAS| ≤ 25%, ≥ 50 sets of 10,000 LHS), differential split-sample validation both directions (KGE drop ≤ 0.05), isotonic + logistic estimators with an independent CART cross-check, binomial bootstrap intervals.
+2. **Large-sample, validated evidence.** 222 catchments, behavioural calibration (KGE ≥ 0.5, |PBIAS| ≤ 25%, ≥ 50 sets of 10,000 LHS), forward and reverse split-sample validation (median KGE drop 0.03–0.05; 38–46% of catchments lose more than 0.05), prevalence-crossing + logistic estimators with an independent CART cross-check, binomial bootstrap intervals and a parameter-set band.
 3. **A quantified, falsifiable headline result.** The climate-zone-informed framework changes the MAR precipitation threshold in **72% of catchments (83 higher / 74 lower / 60 equal of 217)**, median difference zero (binomial p = 0.52), regression R² = 0.14 — i.e., the correction is **catchment-specific and climatically patterned, not a uniform shift**, so a stationary-parameter study risks overstating vulnerability in some catchments and understating it in others.
 4. **Transparency about what is and is not identifiable.** The paper explicitly reports that temperature thresholds (≤ 7% of catchments) and the supplementary LFI/MAMF indicators (10–26%) are rarely identifiable, that single-catchment zone pools (BSk, Dsa, Dsc, ET) are shown but not interpreted, and that climate explains only part of parameter variation — "a limit of the framework, not a property of the model."
 

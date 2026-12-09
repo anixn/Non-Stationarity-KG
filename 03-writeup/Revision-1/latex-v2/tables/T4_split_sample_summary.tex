@@ -1,12 +1,12 @@
-% auto-generated from 02-outputs/revision/tables -- do not edit
-% Differential split-sample validation
+% Forward and reverse split-sample validation (values from
+% 02-outputs/revision/tables/T4_split_sample_summary.csv)
 \begin{tabular}{
-lrrrrrrr
+lrrrrrrrr
 }
 \toprule
-Direction & $n$ & KGE$_{\mathrm{cal}}$ & KGE$_{\mathrm{val}}$ & $\Delta$KGE & $\Delta$NSE & \% with KGE drop & \% still behavioural \\
-\cmidrule(lr){2-8}
-forward &  222 & 0.582 & 0.574 & -0.026 & 0.02 &  100 & 69.8 \\
-reverse &  222 & 0.593 & 0.55 & -0.045 & -0.07 &  100 & 65.3 \\
+Direction & $n$ & KGE$_{\mathrm{cal}}$ & KGE$_{\mathrm{val}}$ & $\Delta$KGE & $\Delta$NSE & \% any KGE drop & \% drop $>$ 0.05 & \% still behavioural \\
+\cmidrule(lr){2-9}
+forward &  222 & 0.582 & 0.574 & -0.026 & 0.02 & 64.4 & 38.3 & 69.8 \\
+reverse &  222 & 0.593 & 0.55 & -0.045 & -0.07 & 71.6 & 46.4 & 65.3 \\
 \bottomrule
 \end{tabular}

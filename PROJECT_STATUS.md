@@ -52,9 +52,9 @@ A full simple-language brief is in [`help.md`](help.md).
 | Data acquisition | Completed | CAMELS-US (Caravan formatting) + HydroATLAS attributes; 332 candidates selected |
 | Data preparation | Completed | 1° selection list, forcing units corrected (PET conversion), documented in the pipeline README |
 | Analysis and modelling | Completed | Production run 19–20 Nov 2026; 222 of 332 catchments pass; stages 02–09 zero failures |
-| Validation and uncertainty | Completed | Split-sample both directions, moving-window drift, isotonic+logistic thresholds with CART cross-check, binomial bootstrap, PRCC/Sobol |
+| Validation and uncertainty | Completed | Split-sample both directions, moving-window drift, prevalence-crossing + logistic thresholds with CART cross-check, binomial bootstrap and a parameter-set band, PRCC/Sobol |
 | Figures and tables | Completed | Tables 3–12 and S1 auto-generated; all 19 data figures rebuilt 2026-12-07; 16 main + 10 SI figures included as vector PDFs; register in `FIGURES.md` |
-| Manuscript | In progress | latex-v2 rebuilt 2026-12-07 (54 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
+| Manuscript | In progress | latex-v2 rebuilt 2026-12-09 (55 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
 
 ## 4. Data and resources
 
@@ -385,6 +385,7 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 |---|---|---|---|
 | High | Switch bibliography to the target journal's style | Submission formatting | Pending; needs target journal choice |
 | High | Copy the new vector figures and synced captions into the R1 docx (`Deshmukh_2025_KG_R1.docx`) if the docx is still the submission vehicle | Keep both manuscript formats consistent | Pending; PNG exports are ready in `02-outputs/revision/figures/` |
+| High | Add the SI caption and in-text reference for `F15_parameter_dependence`, and the band numbers in Results/Table 7 | Figure produced by `10_figures.R` but not yet registered or cited | Pending; needs the completed member run |
 | Medium | Cover letter draft from `help.md` §2 | Submission requirement | Pending |
 | Medium | Optional Hamon-PET robustness run | Reviewer-flagged robustness check | Pending; separate full run (~1 day compute) |
 | Low | Re-render a conceptual diagram only if its `.mmd` source changes | Keep the SVG/PDF/PNG in sync | Current |
@@ -394,10 +395,14 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 
 1. Confirm the submission vehicle (docx vs latex-v2 PDF) and mirror the
    2026-11-27 figure/caption updates into it.
-2. Choose the target journal; switch `apalike` to its bibliography style and
+2. Finish the parameter-band re-run: `07_scenarios.R` (members), then
+   `08_thresholds.R`, `08b_difference_band.R`, then `10_figures.R`; write the
+   band numbers into Results and Table 7, regenerate `fig6_cart_crosscheck.svg`,
+   and re-audit.
+3. Choose the target journal; switch `apalike` to its bibliography style and
    re-run the LaTeX build.
-3. Draft the cover letter from `help.md` §2 keypoints.
-4. Decide on the optional Hamon-PET robustness run before resubmission.
+4. Draft the cover letter from `help.md` §2 keypoints.
+5. Decide on the optional Hamon-PET robustness run before resubmission.
 
 ## 10. Important research decisions and limitations
 
@@ -416,6 +421,38 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
   baseline sets and are excluded (fallback rule, `MAX_FALLBACK = 0.10`).
 - **Climate explains only part of parameter variation** — physiography
   matters as much for several parameters; stated as a framework limit.
+- **The threshold is marginal over the parameter ensemble** (2026-12-09). Each
+  scenario cell carries 50 behavioural sets, so the estimate is
+  P(class 3 | ΔP, ΔT) with θ as the uncertainty dimension, not a covariate.
+  Reason: a parameter-conditional threshold is not a climate threshold, and
+  under CZIPEF θ is drawn conditional on the destination class, which would make
+  the classifier partly circular. Impact: the CART cross-check is a
+  two-predictor tree and is not a re-fit of the legacy tree, which used ΔP, ΔT
+  and the 11 HBV parameters and drew about half of its LFI/MAMF splits from
+  them.
+- **A parameter band is reported with every threshold** (2026-12-09).
+  `07_scenarios.R` stores member-level classes in `scenarios/members/`;
+  `08_thresholds.R` resamples them (B = 300) for a 5–95 % band and records the
+  share of cells where the sets disagree on the class. The binomial interval
+  describes sampling noise at fixed sets; the band describes dependence on which
+  sets were drawn.
+- **The prevalence estimator is named for what it does** (2026-12-09). The code
+  interpolates the marginal prevalence crossing and fits no isotonic
+  regression; a genuine `stats::isoreg()` fit would leave the median unchanged
+  but move individual catchments by up to 0.32 in ΔP and remove the crossing for
+  8 MAR cases. Methods prose corrected; `fig6_cart_crosscheck.svg` and its PDF
+  and PNG were regenerated with the corrected labels (pele unavailable; the SVG
+  text was patched and rendered with `rsvg`, recorded as exception E3 in
+  `FIGURES.md`).
+- **The split-sample is temporal, not differential** (2026-12-09). The
+  experiment calibrates 1981–1995 and validates 1996–2010 (and the reverse); it
+  does not split by wet/dry years, so it is a forward/reverse temporal
+  split-sample and the "differential" label was removed from Table 4 and
+  Fig. S2. The stored results show a median KGE drop of 0.026 (forward) and
+  0.045 (reverse), with 38 % and 46 % of catchments losing more than 0.05, so
+  the earlier "KGE drop ≤ 0.05" characterisation in `help.md` was not supported
+  and was removed. No validation result or conclusion changed; the audit record
+  is §11 of `02-outputs/revision/validation/VALIDATION_LOG.md`.
 - **Seeds:** `SEED <- 20251119` in `00_config.R`; per-catchment seeds derived
   deterministically (hash), so runs are reproducible.
 

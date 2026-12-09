@@ -7,7 +7,159 @@
 > method), `PROJECT_STATUS.md` (project state), `FIGURES.md` (figure register).
 
 **Project:** `202505_Non_Stationarity_KG` — Revision 1 of HYDROL72949
-**Last updated:** 2026-11-28 08:56
+**Last updated:** 2026-12-09 12:35
+
+---
+
+## 2026-12-09 12:35 — Validation audit; Figs. 5 and 8 corrected
+
+**Command run:**
+`Rscript 01-analysis/R/11g_validation_regimes.R`, `Rscript 01-analysis/R/10_figures.R`,
+`rsvg::rsvg_pdf/png` on `fig6_cart_crosscheck.svg`, and two `pdflatex` passes on
+`manuscript.tex` (run from the project root with `-output-directory`).
+**Result:** Completed.
+
+### What ran
+
+Every validation number in Section 5.3, Table 12 and the abstract was
+recomputed from the stored CSVs. Fig. 5 was relabelled (the estimator is not an
+isotonic regression) and now reports the parameter band; Fig. 8's CART panels
+state their two predictors. The manuscript was rebuilt.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `01-analysis/R/11g_validation_regimes.R` | new: regenerates `observed_thresholds/threshold_regimes.csv` (regime split at the median of `frac_changed`) |
+| `01-analysis/R/11h_singleton_exclusion.R` | new: writes `thresholds/singleton_exclusion.csv` (47 entrants, 170 remaining, 110 changed, slope 0.68, R² 0.60) |
+| `01-analysis/R/03_temporal_validation.R` | Table 4 now writes `pct_drop_gt_0.05` as well as `pct_any_KGE_drop` |
+| `01-analysis/R/10_figures.R` | F14 panel titles "CART (ΔP, ΔT)"; F8 band layers only drawn when the columns exist |
+| `02-outputs/revision/tables/T4_split_sample_summary.csv` | `% with KGE drop` 100 → 64.4/71.6; new drop>0.05 column 38.3/46.4 |
+| `03-writeup/.../tables/T4_split_sample_summary.tex`, `T10_validation_summary.tex` | Table 4 caption/columns; KS row 45/27 and ΔKGE 0.000 with a note |
+| `03-writeup/.../manuscript_body.tex` | Table 4 and Fig. S2 captions ("differential" → "forward and reverse"); KS sentence; singleton mean −0.245; all-window p 0.16; within-catchment p 0.95 re-grounded; singleton count 52 → 51; Fig. 8 caption qualification |
+| `02-outputs/revision/validation/observed_thresholds/threshold_regimes.csv` | regenerated (was missing) |
+| `02-outputs/revision/validation/VALIDATION_LOG.md` | §11 audit record: verified values and six corrections |
+| `FIGURES.md` | Fig. 5 and Fig. 8 status; exception E3 (SVG patched because pele is absent) |
+| `help.md` | keypoint 2 no longer claims a 0.05 split-sample criterion |
+| `02-outputs/revision/figures/fig6_cart_crosscheck.{pdf,png}`, `F14_prevalence_surface.{pdf,png}` | re-rendered |
+| `03-writeup/.../manuscript.pdf` | rebuilt: 55 pp, 0 errors, 0 overfull boxes |
+
+### Checks
+
+- Recomputation: n = 95, SPF +0.0756/+0.0572, CZIPEF +0.0461/+0.0297, 29/95
+  closer, MAE 0.0931/0.1039, RMSE 0.1282/0.1453, Spearman 0.569/0.135,
+  50→40 over-reports, paired p = 0.003. Regime split reproduces 53/42 and
+  0.041/0.015.
+- Hindcast recomputed from `hindcast_windows.csv`: 55 windows/31 catchments,
+  SPF 0.4725, full 0.1787; KS 0.4449 on 45 windows/27 catchments.
+- Moving window: 94 windows, 72 main, 59.7 %, mean 0.1648, p = 0.0017;
+  all-window p = 0.16.
+- Fig. 8 tree audit: partykit preorder matches the rpart frame row for row; root
+  split dp = 0.65 under both frameworks; leaf labels and split operators match
+  the printed `rpart` tree.
+- `pdflatex`: 0 errors, 0 undefined references, 0 overfull hboxes.
+
+### Key results
+
+No validation number that supports the paper's conclusion changed. The
+corrections are a mis-stated table cell (100 %), a mislabelled split-sample
+design, a table row that mixed window sets, one mean quoted in the wrong units,
+one p-value that could not be reproduced, and one count off by one (52 → 51).
+
+Preliminary parameter band (first 9 catchments, MAR): band width median 0.024
+(0.012–0.057), `frac_mixed` median 0.20; on the difference itself the median
+width is 0.022 and 6 of 8 changed catchments have a difference that excludes
+zero.
+
+### Warnings / incomplete work
+
+- The table `.tex` files have no generator in the repository; they were edited
+  directly (recorded in the validation log).
+- The 221-catchment member run was cancelled twice by server restarts (once
+  after 9 catchments, once after 62; all member files verified), so the band is
+  complete only for the catchments processed so far. The run resumes from the
+  member files; `01-analysis/R/README.md` gives the exact commands for another
+  machine.
+- `02-outputs/revision/scenarios/members/` is now git-ignored: it is regenerable
+  and ~2 MB when full.
+
+### Next action
+
+Finish the member run, then `08_thresholds.R`, `08b_difference_band.R` and
+`10_figures.R`; add the band numbers and the F15 caption.
+
+---
+
+## 2026-12-09 12:15 — Stage 07 pilot: member-level classes and the parameter band
+
+**Command run:**
+`$env:TSFT_PROJ=…; $env:TSFT_CARAVAN_TS=…; $env:TSFT_CATCHMENTS="camels_06614800"; Rscript 01-analysis/R/07_scenarios.R`,
+then `Rscript 01-analysis/R/08_thresholds.R` against a copy of the production
+`scenarios/cells_all.csv`.
+**Result:** Completed (pilot). The full 221-catchment member run was started at
+12:27 and is in progress.
+
+### What ran
+
+`07_scenarios.R` now also writes `scenarios/members/<id>.rds`, one row per
+framework × scenario cell × parameter set with the class of each indicator, and
+skips a catchment only when the member file exists. `08_thresholds.R` resamples
+the member index with replacement (B = 300) to produce a parameter band for every
+threshold, alongside the existing binomial interval.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `01-analysis/R/01_functions.R` | `threshold_band_members()`, `member_matrix()`, `align_members()` added |
+| `01-analysis/R/07_scenarios.R` | member-level classes written under `SAVE_SCENARIO_SETS`; skip keyed on the member file; `TSFT_CATCHMENTS`/`TSFT_NCATCH` filters |
+| `01-analysis/R/08_thresholds.R` | `p_lo_par`, `p_hi_par`, `band_width`, `frac_mixed` written to `thresholds.csv`/`comparison.csv` |
+| `01-analysis/R/10_figures.R` | parameter band drawn on `F8_threshold_scatter`; new supplementary `F15_parameter_dependence` |
+| `01-analysis/R/00_config.R` | `SAVE_SCENARIO_SETS = TRUE`; `TSFT_CARAVAN_TS/ATTR_CLIM/ATTR_HYDRO` overrides |
+| `01-analysis/R/README.md` | output layout includes `scenarios/members/` |
+| `03-writeup/.../manuscript_body.tex` | isotonic claims replaced with the empirical prevalence crossing (5 places); estimand and parameter-band paragraphs added |
+| `03-writeup/.../figure-spec/fig6_cart_crosscheck.mmd` | box B now reads "prevalence curve crossing at P = 0.5"; SVG **not yet regenerated** |
+| `03-writeup/.../Pipeline-Step-by-Step-Guide.md` | §10 legacy-tree description corrected (13 predictors); §10.2 naming defect recorded; §10.4b band documented |
+
+### Checks
+
+- **Reproduction (pilot):** the rebuilt 07 output for `camels_06614800` is
+  identical to the stored cell file in all 24 columns; `max |diff| = 0` for every
+  numeric column and every character column matches.
+- **Regression (08):** 1,332 rows; all eight pre-existing threshold columns have
+  `max |diff| = 0` against the production `thresholds.csv`; only the four new
+  columns were added.
+- **Forcing identity:** baseline ensemble for `06614800` recomputed from
+  `D:/Datasets/Caravan_2025` matches the stored medians to 1e-15 (MAR, KGE).
+- **Syntax:** `parse()` clean on `00_config.R`, `01_functions.R`,
+  `07_scenarios.R`, `08_thresholds.R`, `10_figures.R`.
+- **Not performed:** the full 222-catchment run, `08` on the full grid, figures,
+  manuscript rebuild.
+
+### Key results (pilot, MAR, `camels_06614800`)
+
+| Framework | Threshold | Binomial 90 % | Parameter band 5–95 % | Cells where sets disagree |
+|---|---|---|---|---|
+| SPF | 0.667 | 0.662–0.671 | 0.654–0.679 | 28 / 121 |
+| CZIPEF | 0.697 | 0.693–0.706 | 0.691–0.714 | 45 / 121 |
+
+### Warnings / incomplete work
+
+- `fig6_cart_crosscheck.svg` and the exported PDF/PNG still carry the old
+  "Isotonic regression" label; the `.mmd` source is correct and the figure must
+  be regenerated (pele not available here).
+- A genuine `stats::isoreg()` fit (tested on the production grid) leaves the
+  median threshold unchanged but moves individual catchments by up to 0.32 in
+  ΔP and removes the crossing for 8 MAR cases, so the estimator was **not**
+  changed; only the text was corrected.
+- The legacy CART threshold extraction (`comp_vul_thershold`) misaligns leaf
+  weights; recorded in the pipeline guide, not fixed, because the legacy files
+  are only read for the cross-check statistic.
+
+### Next action
+
+Run `07_scenarios.R` for the remaining 221 catchments, then `08_thresholds.R`
+and `10_figures.R`.
 
 ---
 

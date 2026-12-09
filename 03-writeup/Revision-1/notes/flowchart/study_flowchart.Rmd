@@ -1,0 +1,396 @@
+---
+title: "CZIPEF study: every process, end to end"
+subtitle: "A map of the Non-Stationarity-KG pipeline (Revision 1)"
+date: "2026-12-09"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    toc_depth: 3
+    theme: flatly
+    highlight: tango
+    self_contained: true
+    df_print: paged
+    includes:
+      in_header: mermaid_head.html
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+# How to read this
+
+The diagrams are rendered with **pele** (`pele.global.js`, the same library the
+project uses for its conceptual figures), so the boxes keep the project palette
+and each diagram has zoom controls: use the `+`/`-` buttons, double-click, or
+`Ctrl`/`Cmd` + wheel. Re-render with
+`Rscript -e "rmarkdown::render('study_flowchart.Rmd')"`; the mermaid source is
+the text inside each `<pre class="mermaid">` block.
+
+Each box is one process. The first line is the process, the second is the script
+or file that does it, and the third (where present) is the key setting or output.
+Arrows show data flow; the dashed arrows are checks or reporting.
+
+Colours: **cream** = data, **blue** = model or calculation, **green** = check or
+validation, **amber** = output, **grey** = configuration.
+
+The five diagrams are the same pipeline at different zoom levels:
+
+1. Master map: stages 00 to 10 plus the validation branches.
+2. Data, calibration and the parameter pools (stages 02, 03, 05, 06).
+3. The scenario engine (stage 07) and the member-level classes.
+4. Threshold estimation and the two uncertainty bands (08, 08b).
+5. Validation experiments and the reporting layer (09, 11, 14, 15, 10).
+
+The tables after the diagrams describe every stage in words: what it does, what
+it needs, what it writes, and why it exists.
+
+# 1. Master map
+
+<pre class="mermaid">
+flowchart TD
+  classDef cfg fill:#eeeeee,stroke:#999999,color:#222222
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef check fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+  classDef out fill:#fdf1e0,stroke:#a6611a,color:#4a2c07
+
+  subgraph S0["00 config"]
+    CFG["00_config.R<br/> SEED, paths, PAR_BOUNDS,<br/> periods, N_LHS, N_ENSEMBLE"]:::cfg
+    FN["01_functions.R<br/> HBV, metrics, indicators,<br/> prevalence, thresholds"]:::cfg
+  end
+
+  subgraph S1["02 calibration"]
+    D1["332 candidate catchments<br/> CAMELS-US forcing + streamflow"]:::data
+    D2["10,000 LHS parameter sets<br/> per catchment"]:::model
+    D3["HBV run + KGE, NSE, PBIAS"]:::model
+    D4["screen: KGE >= 0.5<br/> &#124;PBIAS&#124; <= 25%"]:::check
+    D5["up to 200 behavioural sets<br/> need >= 50"]:::model
+    D6["222 analysed catchments"]:::data
+  end
+
+  subgraph S2["03 temporal validation"]
+    V1["forward split 1981-95 -> 1996-2010"]:::check
+    V2["reverse split 1996-2010 -> 1981-95"]:::check
+    V3["10-year windows, 5-year stride<br/> recalibrate each window"]:::check
+  end
+
+  subgraph S3["04 climate classes"]
+    K1["KG baseline class 1981-2010<br/> Beck et al. 2023 scheme"]:::model
+    K2["decadal and annual classes"]:::model
+    K3["121 scenario classes<br/> P x 0.5-1.5, T -2..+8"]:::model
+  end
+
+  subgraph S4["05 attribution"]
+    P1["variance partitioning<br/> climate vs physiography"]:::model
+    P2["nested models + RF importance"]:::model
+  end
+
+  subgraph S5["06 pools"]
+    L1["pool behavioural sets by KG class"]:::model
+    L2["Gaussian copula per class<br/> bounded draws"]:::model
+  end
+
+  subgraph S6["07 scenarios"]
+    G1["121 cells x 2 frameworks x 50 sets<br/> = 12,100 HBV runs per catchment"]:::model
+    G2["SPF: fixed baseline sets"]:::model
+    G3["CZIPEF: resample destination class pool<br/> fallback if no pool"]:::model
+    G4["class per member vs baseline median"]:::model
+    G5["cell prevalence p3 + member classes"]:::data
+  end
+
+  subgraph S7["08 thresholds"]
+    T1["prevalence curve P(C3 given dP, dT)"]:::model
+    T2["crossing at 0.5 + logistic GLM"]:::model
+    T3["binomial bootstrap + parameter band"]:::check
+    T4["SPF-CZIPEF comparison<br/> counts, tests, regression"]:::check
+    T5["CART cross-check (dP, dT)"]:::check
+    T6["08b: band on the difference<br/> resolved flag"]:::check
+  end
+
+  subgraph S8["09 sensitivity"]
+    Y1["PRCC: 2,000 LHS, 300 bootstrap"]:::model
+    Y2["Sobol: 512 Saltelli base, 13,312 runs"]:::model
+    Y3["uncertainty CV of the retained sets"]:::model
+  end
+
+  subgraph S9["11 validation experiments"]
+    H1["hindcast: calibrate 1981-95,<br/> pools from those sets only"]:::check
+    H2["5-year windows 1996-2010<br/> SPF, full, partial, KS, oracle"]:::check
+    H3["observed thresholds from<br/> annual indicators vs P and T"]:::check
+  end
+
+  subgraph S10["10 and 15 reporting"]
+    R1["tables T3-T12 and S1"]:::out
+    R2["figures F1-F15 + maps"]:::out
+    R3["manuscript + claim ledger"]:::out
+  end
+
+  CFG -.-> FN
+  FN -.-> D2
+  D1 --> D2 --> D3 --> D4 --> D5 --> D6
+  D6 --> V1
+  D6 --> V2
+  D6 --> V3
+  D6 --> K1
+  K1 --> K2 --> K3
+  D5 --> P1 --> P2
+  D5 --> L1
+  K1 --> L1 --> L2
+  D6 --> G1
+  K3 --> G1
+  L2 --> G1
+  G1 --> G2 --> G4
+  G1 --> G3 --> G4
+  G1 --> K3
+  G4 --> G5
+  G5 --> T1 --> T2 --> T3
+  T3 --> T4 --> T6
+  G5 --> T5
+  G5 --> Y1
+  G5 --> Y2
+  D5 --> Y3
+  G5 --> H1 --> H2
+  T1 --> H3
+  T4 --> R1
+  H2 --> R1
+  H3 --> R1
+  Y1 --> R2
+  Y2 --> R2
+  R1 --> R3
+  R2 --> R3
+  K1 --> R2
+  D6 --> R2
+</pre>
+
+# 2. Data, calibration and the parameter pools
+
+Stage 02 turns 332 candidate catchments into 222 catchments with a behavioural
+parameter ensemble. Stages 05 and 06 turn that ensemble into class-conditioned
+pools.
+
+<pre class="mermaid">
+graph TD
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef check fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+  classDef cfg fill:#eeeeee,stroke:#999999,color:#222222
+
+  A["332 candidate catchments<br/> one per 1-degree cell, 1981-2010 complete"]:::data
+  B["daily P, Tmin, Tmax, PET<br/> Hargreaves PET from Tmin/Tmax"]:::data
+  C["10,000 Latin hypercube sets<br/> 12 HBV parameters, Table 2 bounds"]:::model
+  D["HBV daily simulation<br/> 2-year warm-up removed"]:::model
+  E["metrics: KGE, NSE, PBIAS<br/> KGE = 1 - sqrt((r-1)^2 + (b-1)^2 + (g-1)^2)"]:::model
+  F{"behavioural?<br/> KGE >= 0.5 and &#124;PBIAS&#124; <= 25%"}:::check
+  G["rank by KGE, keep up to 200 sets"]:::model
+  H{"at least 50 sets?"}:::check
+  I["222 catchments analysed"]:::data
+  J["excluded catchments<br/> not in the manuscript sample"]:::data
+  K["split-sample validation<br/> stage 03"]:::check
+  L["moving-window drift<br/> stage 03"]:::check
+  M["physiography from HydroATLAS<br/> slope, elevation, land cover, soil"]:::data
+  N["variance partitioning<br/> vegan::varpart, adjusted R2"]:::model
+  O["nested models and RF importance<br/> which parameters are climatic?"]:::model
+  Q["pool behavioural sets by KG class"]:::model
+  R["Gaussian copula per class<br/> marginals + rank correlation preserved"]:::model
+  S["class pools: Cfa, Cfb, Dfa, Dfb, Dfc, ...<br/> BSk, Dsa, Dsc, ET have 1 catchment each"]:::data
+
+  A --> B --> C --> D --> E --> F
+  F -->|yes| G --> H
+  F -->|no, drop set| C
+  H -->|yes| I
+  H -->|no| J
+  I --> K
+  I --> L
+  I --> M --> N --> O
+  I --> Q
+  M --> Q
+  Q --> R --> S
+  S -. singleton pools shown, not interpreted .- O
+</pre>
+
+# 3. The scenario engine (stage 07)
+
+This is the computational core: 121 climate cells, two frameworks, 50 parameter
+sets per cell.
+
+<pre class="mermaid">
+graph TD
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef check fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+
+  A["121 cells: dP 0.5-1.5 x dT -2..+8"]:::data
+  B["perturb forcing<br/> P* = P x dP, T* = T + dT<br/> recompute PET"]:::model
+  C["reclassify cell with KG scheme<br/> destination class"]:::model
+  D{"destination = baseline class?"}:::check
+  E["CZIPEF: draw 50 sets from<br/> destination-class pool"]:::model
+  F{"pool exists?"}:::check
+  G["fallback: keep baseline sets<br/> flag the cell, exclude from thresholds"]:::check
+  H["SPF arm: the same 50 baseline sets<br/> in every cell"]:::model
+  I["run HBV for all 50 sets<br/> compute MAR, LFI, MAMF"]:::model
+  J["relative change per member<br/> vs the median of the FULL pool"]:::model
+  K["classify each member 0-3<br/> 0 no change, 3 > 50% vulnerable change"]:::model
+  L["cell prevalence p3 = share of class 3"]:::data
+  M["write cells/id.csv<br/> cells_all.csv, fallback.csv"]:::data
+  N["write members/id.rds<br/> framework x cell x member x indicator"]:::data
+
+  A --> B --> C --> D
+  D -->|no| E --> F
+  F -->|no| G
+  F -->|yes| I
+  D -->|yes| H --> I
+  G --> I
+  H --> I
+  I --> J --> K --> L
+  L --> M
+  K --> N
+  M -. paired cells only, same subset for both arms .- N
+</pre>
+
+# 4. Thresholds and the two bands (stages 08 and 08b)
+
+The threshold is the precipitation multiplier at which class 3 is more likely
+than not. The point estimate is marginal over the parameter ensemble; two
+resampling bands describe how stable it is.
+
+<pre class="mermaid">
+graph TD
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef check fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+  classDef out fill:#fdf1e0,stroke:#a6611a,color:#4a2c07
+
+  A["cell p3 and n<br/> for one catchment, framework, indicator"]:::data
+  B["average p3 over dT at each dP<br/> prevalence curve"]:::model
+  C["crossing at P = 0.5<br/> linear interpolation"]:::model
+  D["logistic GLM<br/> cbind(k, n-k) ~ dP * dT<br/> threshold = -b0/b1"]:::model
+  E["binomial bootstrap B = 300<br/> resample cell counts"]:::check
+  F["parameter band B = 300<br/> resample the 50 members"]:::check
+  G["frac_mixed: cells where<br/> members disagree on the class"]:::check
+  H["identifiability flag<br/> threshold exists within the grid?"]:::check
+  I["per catchment x framework x indicator<br/> thresholds.csv"]:::out
+  J["SPF vs CZIPEF pairing<br/> same non-fallback cells"]:::model
+  K["comparison.csv: dP = czip - spf"]:::out
+  L["decomposition: higher/lower/equal<br/> binomial test, Wilcoxon, regression"]:::check
+  M["08b: joint member resample<br/> band on the difference itself"]:::check
+  N["resolved flag: band excludes zero"]:::check
+  O["legacy CART cross-check<br/> old 13-predictor tree vs new threshold"]:::check
+  P["T7 thresholds, T8 decomposition"]:::out
+
+  A --> B --> C
+  A --> D
+  C --> E
+  F --> G
+  C --> H
+  E --> I
+  F --> I
+  G --> I
+  H --> I
+  I --> J --> K --> L
+  K --> M --> N
+  J --> O
+  I --> P
+  L --> P
+</pre>
+
+# 5. Validation, sensitivity and reporting
+
+<pre class="mermaid">
+graph TD
+  classDef data fill:#fdf6e3,stroke:#a6611a,color:#4a2c07
+  classDef model fill:#e8f1fa,stroke:#1f4e79,color:#0d2b45
+  classDef check fill:#eaf5ea,stroke:#2e6b2e,color:#123d12
+  classDef out fill:#fdf1e0,stroke:#a6611a,color:#4a2c07
+
+  subgraph V1["temporal and hindcast validation"]
+    A["forward/reverse split-sample<br/> 1981-95 vs 1996-2010"]:::check
+    B["calibrate on 1981-95 only<br/> rebuild class pools from those sets"]:::check
+    C["5-year windows 1996-2010<br/> pseudo-scenarios"]:::check
+    D["variants: SPF, full CZIPEF,<br/> partial (FC, beta, SFCF, TT, CFMAX),<br/> KS-conditioned (D >= 0.3), oracle"]:::check
+    E["KGE, PBIAS per window<br/> does replacement preserve skill?"]:::check
+  end
+
+  subgraph V2["observed thresholds"]
+    F["annual observed MAR, LFI, MAMF<br/> 1981-2010"]:::data
+    G["annual P multiplier and T anomaly"]:::data
+    H["fit rel ~ P * T<br/> solve at T = 0"]:::model
+    I["keep 0.3 <= threshold <= 1.7<br/> bootstrap 200 years"]:::check
+    J["95 catchments for MAR<br/> 28 LFI, 11 MAMF"]:::data
+    K["bias vs SPF and CZIPEF<br/> mean, median, MAE, RMSE, Spearman"]:::check
+    L["regime split: frac_changed<br/> at or above the median"]:::check
+    M["singleton-class exclusion"]:::check
+  end
+
+  subgraph V3["sensitivity and uncertainty"]
+    N["PRCC and Sobol on 6<br/> representative catchments"]:::model
+    O["CV of the retained sets<br/> MAR 5-11%, LFI 50-228%, MAMF 16-142%"]:::check
+  end
+
+  subgraph V4["reporting"]
+    P["figures F1-F15 and maps<br/> north arrow + scale bar"]:::out
+    Q["tables T3-T12 and S1"]:::out
+    R["manuscript, captions, claim ledger"]:::out
+  end
+
+  A --> B --> C --> D --> E
+  F --> G --> H --> I --> J --> K
+  L --> K
+  M --> K
+  N --> O
+  E --> P
+  K --> P
+  O --> P
+  P --> Q --> R
+</pre>
+
+# 6. Every stage in words
+
+| Stage | Script | What it does | Key settings | Writes |
+|---|---|---|---|---|
+| 00 | `00_config.R` | One authoritative configuration: paths, seed 20251119, parameter bounds, periods, ensemble sizes | `N_LHS = 10,000`, `N_KEEP = 200`, `N_ENSEMBLE = 50`, `USE_ROUTING = TRUE` | nothing |
+| 01 | `01_functions.R` | HBV, KGE/NSE/PBIAS, the three indicators, vulnerability classes, KG helpers, prevalence, threshold estimators, resampling, I/O | class breaks 0, −25, −50 % | nothing |
+| 02 | `02_calibrate.R` | Calibrate every candidate on 10,000 LHS sets; screen; keep up to 200 behavioural sets | KGE ≥ 0.5, \|PBIAS\| ≤ 25 %, ≥ 50 sets | `calibration/psets/`, `summary.csv`, `performance.csv` |
+| 03 | `03_temporal_validation.R` | Forward and reverse split-sample; 10-year moving windows with 5-year stride | 1981–1995 / 1996–2010 | `split_sample.csv`, `parameter_windows.csv`, `drift_trends.csv`, Table 4 |
+| 04 | `04_kg_transitions.R` | Baseline, decadal, annual and 121-cell scenario classes with the Beck et al. (2023) scheme | 12 map levels (+1.5…+4 °C × 0.5/1.0/1.5 P) | `kg_*.csv` |
+| 05 | `05_parameter_controls.R` | Split parameter variation into climate, physiography, shared, unexplained; nested models; RF importance | adjusted R² | `attribution/*.csv`, Table 6 |
+| 06 | `06_pool_resample.R` | Pool behavioural sets by KG class; fit a Gaussian copula per class; bounded draws | rank correlation preserved | `pools.rds`, `pool_summary.csv` |
+| 07 | `07_scenarios.R` | 121 cells × 2 frameworks × 50 sets; SPF fixed, CZIPEF destination pool; classify every member | 12,100 HBV runs per catchment | `cells/<id>.csv`, `cells_all.csv`, `fallback.csv`, `members/<id>.rds` |
+| 08 | `08_thresholds.R` | Prevalence curve, crossing at 0.5, logistic model, binomial bootstrap, parameter band, paired comparison, decomposition, legacy CART check | B = 300 | `thresholds.csv`, `comparison.csv`, `decomposition.csv`, T7, T8 |
+| 08b | `08b_difference_band.R` | Joint member resampling: band on the SPF−CZIPEF difference and a resolved flag | B = 300 | `difference_band.csv` |
+| 09 | `09_sensitivity.R` | PRCC (2,000 LHS, 300 bootstrap) and Sobol (512 Saltelli base) on six representative catchments; CV of the retained sets | 13,312 Sobol runs | `sensitivity/*.csv`, Tables 9–11 |
+| 10 | `10_figures.R` | Every data figure and map; the conceptual figures come from `figure-spec/*.mmd` | 160 mm design width, Roboto 10 pt | `figures/*.pdf`, `*.png` |
+| 11 | `11_hindcast_validation.R` | Calibrate on 1981–1995 only, rebuild pools, treat 5-year windows as pseudo-scenarios | 5-year windows | `hindcast/*.csv` |
+| 11b–11d | `11b/11c/11d` | Oracle, partial and KS-conditioned CZIPEF variants | KS D ≥ 0.3 | `hindcast_*.csv` |
+| 11e | `11e_observed_threshold_validation.R` | Annual observed indicators regressed on P and T; threshold at T = 0; bootstrap | 0.3 ≤ threshold ≤ 1.7 | `observed_thresholds/*.csv` |
+| 11f | `11f_cart_members.R` | Replays one catchment's ensembles so Fig. 8 can label CART leaves with the real class | catchment 06614800 | `F14_cart_members.csv` |
+| 11g/11h | `11g/11h` | Validation subsets: exposure regimes and the singleton-class exclusion | median split, ties included | `threshold_regimes.csv`, `singleton_exclusion.csv` |
+| 14 | `14_variant_thresholds.R` | Recomputes thresholds for variant subsets (most over-reporting, high exposure) | variants | `variant_*.csv` |
+| 15 | `15_validation_figures.R` | Validation figures 14–16 | 160 mm width | `fig_validation_*.pdf/png` |
+
+# 7. Where the guarantees live
+
+- **Seeds.** `SEED = 20251119` in `00_config.R`; per-catchment seeds from
+  `hash_seed()`, so a rerun reproduces the same ensemble. The `07` workers use
+  the L'Ecuyer generator because the ensembles are drawn inside futures.
+- **Resume.** `07_scenarios.R` skips a catchment only when both its cell summary
+  and its member file exist, so a restart loses at most one catchment.
+- **One producer per number.** Each table has one script; the manuscript quotes
+  the stored CSVs, and `VALIDATION_LOG.md` records the recomputation of every
+  validation number.
+- **Regression checks.** Re-running `08_thresholds.R` reproduces the existing
+  threshold columns exactly (`max |diff| = 0` on all 1,332 rows); the parameter
+  band only adds columns.
+- **Known limits.** The same 50 sets are reused across cells, so members are not
+  independent draws; the threshold is marginal over the parameter ensemble, and
+  a difference smaller than the band is not resolvable; the two-predictor CART
+  is a cross-check of the marginal surface, not a re-fit of the legacy
+  13-predictor tree.
+
+```{r session, echo=FALSE}
+cat("Rendered", format(Sys.time(), "%Y-%m-%d %H:%M"), "with R",
+    paste(R.version$major, R.version$minor, sep = "."), "\n")
+```

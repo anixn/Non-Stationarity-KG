@@ -395,12 +395,36 @@ thresholds (stage 08).
 ## 10. `08_thresholds.R` — the thresholds (stage 08) — **how ΔP/ΔT thresholds are computed without a CART tree**
 
 This is the answer to your question. The old pipeline grew a **CART tree per
-catchment** (classification tree of vulnerability class vs dp/dt) and then
-*parsed the printed tree text* to extract the split values. That was fragile
-and wrong in three ways: parsing by column position, hard-coded split signs,
-and misaligned node weights. It was **demoted to a cross-check** and replaced
-by two transparent estimators. There is no CART tree in the figures because
-none is produced any more — only the cross-check statistics.
+catchment** and then *parsed the printed tree text* to extract the split values.
+The legacy formula was **not** a two-predictor tree: `Step08` fitted
+
+```
+mar_cls ~ dp + dt + FC + beta + LP + SFCF + TT + CFMAX + k0 + k1 + k2 + UZL + PERC
+```
+
+that is, ΔP, ΔT **and the 11 calibrated HBV parameters**, on 6,050 rows per
+catchment (121 cells × 50 parameter sets, with the per-set parameter values
+merged back in by `Step07`). The parameters were real splitters, not decoration:
+reading the split labels from the 750 stored tree PDFs, ΔP/ΔT account for 98.4 %
+of the splits in the ORIG MAR trees but only 50.1 % (ORIG LFI) and 56.5 %
+(ORIG MAMF), with `k2`, `k0`, `beta` and `PERC` doing much of the rest. Three
+faults made the *extraction* fragile: parsing by column position, hard-coded
+split signs, and misaligned node weights (`th_n <- th_n[Len]` pairs the first
+k sample sizes with the k thresholds found, not with the leaves that produced
+them). It was **demoted to a cross-check** and replaced by two transparent
+estimators.
+
+The revision also changed the **estimand**. The threshold is now
+P(class 3 | ΔP, ΔT), the probability marginalised over the parameter ensemble:
+θ is the within-cell uncertainty dimension, not a covariate. That is a
+deliberate choice and it is the right one for a climate threshold, because θ for
+the future is unknown and, under CZIPEF, is itself drawn conditional on the
+destination class (putting θ in the classifier would make the CZIPEF tree
+partly circular). But the choice was never written down, and the old trees did
+condition on θ, so the cross-check is not a re-fit of the same model. The band
+in §10.4b is what makes the marginalisation visible instead of implicit. There
+is no CART tree in the figures because none is produced any more — only the
+cross-check statistics.
 
 ### 10.1 The prevalence curve
 For one catchment, framework and indicator, `vuln_prevalence()` (in
@@ -425,9 +449,15 @@ climate change**.
 - **ΔT threshold**: same thing averaged over dp (the manuscript quotes the
   ΔT threshold at the reference warming levels; the isotonic version uses the
   dp-averaged curve).
-- **Why isotonic**: it is a monotone, non-parametric smoother of the
-  prevalence curve — it smooths Monte-Carlo noise in `p3` without imposing a
-  functional form, and the crossing point is then read off directly.
+- **Why "isotonic"**: the function name is inherited from the old script, but
+  **no isotonic regression is fitted**. `threshold_isotonic()` averages `p3`
+  over `dt` at each `dp` and linearly interpolates the 0.5 crossing. This is a
+  monotone-free marginal crossing, not a monotone fit. Measured on the
+  production grid, a genuine `stats::isoreg()` fit leaves the median threshold
+  unchanged but moves a handful of catchments (max 0.32 in ΔP, and it removes
+  the crossing for 8 MAR cases), so switching to a real isotonic fit is a
+  results change, not a cosmetic one: do not claim isotonic regression in the
+  text while the code interpolates the raw curve.
 
 ### 10.3 Estimator 2 — logistic prevalence model (`threshold_logistic`)
 A binomial GLM on the cell counts: `cbind(k, n−k) ~ dp * dt` where
@@ -444,18 +474,51 @@ A binomial GLM on the cell counts: `cbind(k, n−k) ~ dp * dt` where
 
 ### 10.4 Uncertainty — binomial bootstrap (`threshold_boot_cells`)
 B = 300 replicates: for each cell draw `k ~ Binomial(n, p3)`, rebuild the
-prevalence curve, re-estimate the isotonic crossing; report the 5 %/95 %
-percentiles (`p_lo, p_hi, dt_lo, dt_hi`).
-**Why binomial resampling of the cell summary**: statistically equivalent for
-the prevalence curve to resampling whole parameter sets, but 300× cheaper and
-it does not require storing every per-set scenario result
-(`SAVE_SCENARIO_SETS = FALSE`).
+prevalence curve, re-estimate the crossing; report the 5 %/95 % percentiles
+(`p_lo, p_hi, dt_lo, dt_hi`). This interval answers "how much of the curve is
+Monte-Carlo noise"; it does **not** answer "what if a different set of parameter
+sets had been drawn", because it resamples counts, not parameter sets.
+
+### 10.4b Parameter band (`threshold_band_members`)
+`07_scenarios.R` writes `scenarios/members/<id>.rds`, one row per framework ×
+cell × parameter set with the class of each indicator (`SAVE_SCENARIO_SETS`).
+For each catchment × framework × indicator, `08_thresholds.R` resamples the
+**member index** with replacement (B = 300), rebuilds `p3` from the resampled
+members, re-estimates the threshold, and reports the 5-95 % range as
+`p_lo_par`/`p_hi_par`. Under SPF the member index is one fixed parameter vector
+across the grid, so the band is the spread over θ. Under CZIPEF the set changes
+with the destination class, so the band is the spread of the resampling
+procedure itself; the caption must say which is being reported.
+`frac_mixed` (share of cells with 0 < k < n, i.e. the parameter sets disagree on
+class 3) is stored alongside it and is the direct measure of parameter
+dependence.
+
+**Why both**: the binomial interval is a few thousandths wide and is dominated
+by the 50-member ensemble size; the parameter band is wider and is the one a
+reader needs in order to know whether "threshold 0.75" is 0.75 ± 0.01 or
+0.75 ± 0.03. On the first catchments processed for the revision, the MAR band is
+about 0.02–0.03 in ΔP (5-95 %), roughly a quarter of one scenario cell, and
+`frac_mixed` is about 0.2; for LFI and MAMF the band is 0.15–0.19 and almost
+every cell has members that disagree on the class, which is why those
+indicators are not identifiable.
+
+### 10.4c Band on the framework difference (`08b_difference_band.R`)
+The per-threshold bands do not answer "did CZIPEF change the threshold", because
+the two arms share the climate and, under SPF, the same sets. `08b` resamples
+the member index jointly in both arms, recomputes both thresholds, and writes the
+5-95 % range of the difference with a `resolved` flag (range excludes zero).
+Preliminary on the first nine catchments: median |difference| 0.023, median
+width of the difference band 0.022, 6 of 8 changed catchments resolved. Use the
+resolved share whenever the text says that CZIPEF "changes" a catchment's
+threshold; a difference inside the band is a difference the parameter ensemble
+cannot resolve.
 
 ### 10.5 Per-catchment table (`thresholds.csv`)
 For every catchment × framework (SPF, CZIPEF) × indicator (mar, lfi, mamf):
-`p_thr_iso, dt_thr_iso, p_thr_logit, dt_thr_logit` + bootstrap intervals +
-`n_cells_used` + `fallback_frac` + an `identifiable` flag
-(`is.finite(p_thr)`).
+`p_thr_iso, dt_thr_iso, p_thr_logit, dt_thr_logit` + binomial intervals
+(`p_lo, p_hi, dt_lo, dt_hi`) + parameter band (`p_lo_par, p_hi_par,
+band_width`) + `frac_mixed` + `n_cells_used` + `fallback_frac` + an
+`identifiable` flag (`is.finite(p_thr)`).
 
 Two details worth knowing when you edit the text:
 - **Paired cells only**: the CZIPEF threshold is computed on the scenarios
@@ -495,18 +558,21 @@ IQRs (production medians: MAR SPF 0.752 [IQR 0.707–0.791], CZIPEF 0.741
 Only for the primary indicator: if the legacy files
 `02-outputs/reference/CART/ORIG/MAR_DP_DT.csv` and
 `Step05_BhvPsets_205.RData` exist, the old CART thresholds are compared with
-the new isotonic ones (correlation, RMSE, mean bias) →
+the new ones (correlation, RMSE, mean bias) →
 `thresholds/cart_crosscheck.csv`. **Why**: reviewers asked whether the new
-estimator reproduces the old one; the agreement statistic is quoted in the
-Methods ("CART is retained only as a cross-check", manuscript Fig. 6 is a
-*static* illustration of that old tree, not a pipeline product). If the
-reference folder is deleted, stage 08 skips the block automatically.
+estimator reproduces the old one. Read the comparison carefully: the legacy
+value is a size-weighted average of the `dp` splits along the paths to class-3
+leaves of a tree that also split on 11 parameters, and a leaf whose path has no
+`dp` split contributes nothing (with the weight misalignment described in §10).
+So the statistic measures agreement between two different estimators of the
+same marginal threshold, not reproduction of the legacy tree.
 
 So, in one sentence: **the precipitation threshold is the ΔP at which the
 catchment's probability of extreme vulnerability (> 50 % loss in MAR, class 3)
-crosses 50 %, estimated from the monotone (isotonic) prevalence curve over the
-121-cell scenario grid, with a binomial-bootstrap 90 % interval and a logistic
-GLM as a parametric check.**
+crosses 50 %, estimated from the crossing of the marginal prevalence curve over
+the 121-cell scenario grid, with a binomial-bootstrap 90 % interval, a
+parameter-set resampling band (the 5-95 % range when the behavioural sets are
+redrawn), and a logistic GLM as a parametric check.**
 
 ---
 

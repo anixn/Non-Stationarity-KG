@@ -621,6 +621,64 @@ threshold_boot_cells <- function(preval, B = 500, seed = SEED) {
   apply(out, 2, stats::quantile, probs = c(0.05, 0.5, 0.95), na.rm = TRUE)
 }
 
+# Parameter-set band for the threshold.
+#
+# `members` is the cell x member matrix of vulnerability classes for one
+# catchment, framework and indicator, with rows aligned to `preval`. Resampling
+# the member index answers the question the binomial interval cannot: how far
+# does the threshold move if a different set of behavioural parameter sets had
+# been drawn? Under SPF the member index is one fixed parameter vector across
+# the grid; under CZIPEF it is a draw from the destination-class pool, so the
+# band is the spread of the resampling procedure itself. Both are legitimate
+# definitions of parameter uncertainty; the caption states which one applies.
+threshold_band_members <- function(preval, members, B = 300, seed = SEED) {
+  na <- c(p_lo = NA_real_, p_hi = NA_real_)
+  if (is.null(members) || is.null(dim(members))) return(na)
+  if (nrow(members) != nrow(preval) || ncol(members) < 2) return(na)
+  set.seed(seed)
+  M <- ncol(members)
+  out <- rep(NA_real_, B)
+  for (b in seq_len(B)) {
+    pick <- sample.int(M, M, replace = TRUE)
+    p3 <- rowMeans(members[, pick, drop = FALSE] == 3, na.rm = TRUE)
+    out[b] <- unname(threshold_isotonic(
+      data.frame(dp = preval$dp, dt = preval$dt, p3 = p3, n = M))["p_thr"])
+  }
+  if (all(!is.finite(out))) return(na)
+  q <- stats::quantile(out, c(0.05, 0.95), na.rm = TRUE, names = FALSE)
+  c(p_lo = q[1], p_hi = q[2])
+}
+
+# Cell x member class matrix for one catchment, framework and indicator.
+# `members` is the per-catchment table saved by 07_scenarios.R
+# (framework, dp, dt, member, MAR, LFI, MAMF). Built by direct indexing rather
+# than dcast so the cell order is explicit and duplicates cannot silently be
+# aggregated away. The argument is called `fw` because inside data.table's `[`
+# a column named `framework` would shadow it.
+member_matrix <- function(members, fw, indicator) {
+  if (is.null(members) || !nrow(members)) return(NULL)
+  m <- members[members$framework == fw, , drop = FALSE]
+  if (!nrow(m)) return(NULL)
+  cells <- unique(m[, c("dp", "dt")])
+  cells <- cells[order(cells$dp, cells$dt), , drop = FALSE]
+  mem <- sort(unique(m$member))
+  out <- matrix(NA_integer_, nrow(cells), length(mem),
+                dimnames = list(NULL, paste0("m", mem)))
+  row <- match(paste(m$dp, m$dt), paste(cells$dp, cells$dt))
+  col <- match(m$member, mem)
+  out[cbind(row, col)] <- m[[indicator]]
+  list(cells = cells, mat = out)
+}
+
+# Reorder a member matrix so its rows match `preval`; NULL if a cell is absent.
+align_members <- function(preval, mm) {
+  if (is.null(mm)) return(NULL)
+  idx <- match(paste(preval$dp, preval$dt),
+               paste(mm$cells$dp, mm$cells$dt))
+  if (anyNA(idx)) return(NULL)
+  mm$mat[idx, , drop = FALSE]
+}
+
 # ---- Sensitivity ------------------------------------------------------------
 # Partial rank correlation coefficients with bootstrap intervals.
 # Implemented directly because the installed sensitivity::pcc() mis-handles

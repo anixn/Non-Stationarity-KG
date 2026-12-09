@@ -30,6 +30,29 @@ $env:TSFT_CATCHMENTS="camels_01013500,camels_02371500"; Rscript 01-analysis/R/ru
 $env:TSFT_REV_DIR="D:/Research/202505_Non_Stationarity_KG/02-outputs/smoke"
 ```
 
+## Reproducing the parameter band (stages 07, 08, 08b, 10)
+
+The member-level classes are produced by stage 07 and consumed by 08 and 08b.
+On a machine where the project root and the Caravan data live elsewhere, set:
+
+```powershell
+$env:TSFT_PROJ="D:/Research/Non-Stationarity-KG"
+$env:TSFT_CARAVAN_TS="D:/Datasets/Caravan_2025/timeseries/camels"
+$env:TSFT_CARAVAN_ATTR_CLIM="D:/Datasets/Caravan_2025/attributes/camels/attributes_caravan_camels.csv"
+
+# stage 07 writes scenarios/members/<id>.rds and skips catchments that already have one
+Rscript 01-analysis/R/07_scenarios.R
+Rscript 01-analysis/R/08_thresholds.R
+Rscript 01-analysis/R/08b_difference_band.R
+Rscript 01-analysis/R/10_figures.R
+```
+
+Stage 07 took about 20 minutes per catchment in one worker; with `N_CORES = 8`
+expect roughly 10 to 15 hours for 222 catchments. A restart resumes from the
+member files already written. If the data root differs, check the forcing
+version first: a different Caravan release changes every simulated value, so
+reproducing the stored numbers requires the release listed in the README.
+
 ## Stages
 
 | Stage | Script | What it does | Reviewer |
@@ -143,8 +166,10 @@ For a first pass use `N_LHS = 2000`, `N_LHS_VALID = 500`, `N_ENSEMBLE = 20`.
 │   ├── attribution/          varpart.csv, nested_models.csv, rf_importance.csv
 │   ├── pools/                <class>_pool.csv, pool_summary.csv,
 │   │                         resample_diagnostics.csv, pools.rds
-│   ├── scenarios/            cells/<id>.csv, cells_all.csv, fallback.csv
-│   ├── thresholds/           thresholds.csv, comparison.csv, decomposition.csv
+│   ├── scenarios/            cells/<id>.csv, cells_all.csv, fallback.csv,
+│   │                         members/<id>.rds (member-level classes)
+│   ├── thresholds/           thresholds.csv, comparison.csv, decomposition.csv,
+│   │                         difference_band.csv, singleton_exclusion.csv
 │   ├── sensitivity/          prcc_<id>.csv, sobol_<id>.csv, uncertainty.csv
 │   ├── figures/              FA, F1–F14 (PDF + PNG)
 │   └── tables/               T3–T12, T5b, S1

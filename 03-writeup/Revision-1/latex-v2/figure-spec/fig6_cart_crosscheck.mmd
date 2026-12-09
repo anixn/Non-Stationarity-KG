@@ -8,7 +8,7 @@ flowchart TB
         A["Cell-wise indicator class<br/>(MAR, LFI, MAMF)<br/>from behavioural runs"]
     end
     subgraph W2["Primary estimator"]
-        B["Isotonic regression on<br/>marginal prevalence curve<br/>threshold = crossing at P = 0.5"]
+        B["Prevalence curve crossing<br/>at P = 0.5<br/>(marginal over parameter sets)"]
         A --> B
         C["Logistic model on<br/>ΔP x ΔT scenario space<br/>threshold = P(class) = 0.5 contour"]
         A --> C

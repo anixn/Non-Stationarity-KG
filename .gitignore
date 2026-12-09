@@ -37,3 +37,6 @@ Thumbs.db
 
 # macOS
 .DS_Store
+
+# Regenerable member-level scenario classes (07_scenarios.R; ~8 KB per catchment)
+02-outputs/revision/scenarios/members/

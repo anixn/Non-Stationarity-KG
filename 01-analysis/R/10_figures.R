@@ -727,7 +727,7 @@ if (file.exists(scf)) {
                           method = "class", minsplit = 30, maxdepth = 30,
                           cp = 0.005, xval = 10)
       cart_panel(fit, paste0(if (f == "SPF") "c.)" else "d.)",
-                             " ", f, ": classification tree"), y_true)
+                             " ", f, ": CART (\u0394P, \u0394T)"), y_true)
     })
 
     g <- g_top / patchwork::wrap_plots(trees, ncol = 2) +
@@ -788,9 +788,25 @@ if (file.exists(cf)) {
   # cannot clip the data or the axis labels.
   lv <- levels(d$panel)
   levels(d$panel) <- paste0(letters[seq_along(lv)], ".) ", lv)
+  # Parameter band (5-95% range when the behavioural sets are resampled) is
+  # drawn only when 08_thresholds.R has produced it; the production comparison.csv
+  # predates the band and has no such columns.
+  has_band <- all(c("p_lo_par_spf", "p_hi_par_spf",
+                    "p_lo_par_czip", "p_hi_par_czip") %in% names(d)) &&
+    any(is.finite(d$p_lo_par_spf))
   g <- ggplot2::ggplot(d, ggplot2::aes(p_thr_iso_spf, p_thr_iso_czip)) +
     ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed",
-                         linewidth = 0.5, colour = "#D7191C") +
+                         linewidth = 0.5, colour = "#D7191C")
+  if (has_band) {
+    g <- g +
+      ggplot2::geom_errorbar(
+        ggplot2::aes(xmin = p_lo_par_spf, xmax = p_hi_par_spf),
+        orientation = "y", linewidth = 0.25, colour = "grey55", alpha = 0.55) +
+      ggplot2::geom_errorbar(
+        ggplot2::aes(ymin = p_lo_par_czip, ymax = p_hi_par_czip),
+        width = 0, linewidth = 0.25, colour = "grey55", alpha = 0.55)
+  }
+  g <- g +
     ggplot2::geom_point(size = 1.2, alpha = 0.6, colour = "grey25") +
     ggplot2::geom_smooth(method = "lm", se = FALSE, linewidth = 0.7,
                          colour = "#2C7BB6") +
@@ -1045,6 +1061,49 @@ if (file.exists(idf)) {
     ggplot2::theme(legend.position = "right")
   g <- panel_labels(g, dl, "threshold")
   save_fig(g, "F12_threshold_identifiability", 70)
+}
+
+# ---- F15 Parameter dependence (supplementary, two panels) ----------------------
+# The thresholds are marginal over the parameter ensemble. This figure shows how
+# much that marginalisation matters: (a) the share of scenario cells in which the
+# behavioural sets disagree on class 3, so the class depends on which sets were
+# drawn; (b) the resulting width of the parameter band. Both come from
+# thresholds/comparison.csv, which 08_thresholds.R fills from the member-level
+# classes saved by 07_scenarios.R.
+if (file.exists(cf)) {
+  d <- read_out(cf)
+  d <- d[is.finite(d$p_thr_iso_spf), ]
+  if (any(is.finite(d$frac_mixed_spf))) {
+    wrap <- function(col, fw) {
+      data.frame(indicator = toupper(d$indicator), framework = fw,
+                 value = d[[col]], stringsAsFactors = FALSE)
+    }
+    a <- rbind(wrap("frac_mixed_spf", "SPF"),
+               wrap("frac_mixed_czip", "CZIPEF"))
+    a$indicator <- factor(a$indicator, levels = INDICATORS)
+    pa <- ggplot2::ggplot(a, ggplot2::aes(indicator, 100 * value, fill = framework)) +
+      ggplot2::geom_boxplot(width = 0.62, outlier.size = 0.4, linewidth = 0.3) +
+      ggplot2::scale_fill_manual(values = PAL_FRAMEWORK, name = "Framework") +
+      ggplot2::labs(x = NULL,
+                    y = "Cells where the parameter sets\ndisagree on class 3 (%)",
+                    title = "a.) Parameter dependence of the class") +
+      theme_publication()
+
+    b <- rbind(wrap("band_width_spf", "SPF"),
+               wrap("band_width_czip", "CZIPEF"))
+    b <- b[is.finite(b$value), ]
+    b$indicator <- factor(b$indicator, levels = INDICATORS)
+    pb <- ggplot2::ggplot(b, ggplot2::aes(indicator, value, fill = framework)) +
+      ggplot2::geom_boxplot(width = 0.62, outlier.size = 0.4, linewidth = 0.3) +
+      ggplot2::scale_fill_manual(values = PAL_FRAMEWORK, name = "Framework") +
+      ggplot2::labs(x = "Indicator",
+                    y = "Width of the 5-95% parameter\nband in the \u0394P threshold",
+                    title = "b.) Parameter band of the threshold") +
+      theme_publication()
+    g <- pa + pb + patchwork::plot_layout(guides = "collect") &
+      ggplot2::theme(legend.position = "bottom")
+    save_fig(g, "F15_parameter_dependence", 70)
+  }
 }
 
 msg("all figures done")

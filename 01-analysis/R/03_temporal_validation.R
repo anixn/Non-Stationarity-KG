@@ -155,7 +155,8 @@ if (file.exists(split_file)) {
       KGE_val = round(median(KGE_val, na.rm = TRUE), 3),
       dKGE = round(median(dKGE, na.rm = TRUE), 3),
       dNSE = round(median(dNSE, na.rm = TRUE), 3),
-      pct_with_KGE_drop = round(100 * mean(dKGE < 0, na.rm = TRUE), 1),
+      pct_any_KGE_drop = round(100 * mean(dKGE < 0, na.rm = TRUE), 1),
+      pct_drop_gt_0.05 = round(100 * mean(dKGE < -0.05, na.rm = TRUE), 1),
       pct_val_still_behav = round(100 * mean(frac_val_behav >= 0.5, na.rm = TRUE), 1),
       .groups = "drop"
     )

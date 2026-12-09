@@ -1,0 +1,39 @@
+<script src="pele.global.js"></script>
+<script>
+  if (!window.pele) {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/pele@1/dist/pele.global.js"><\/script>');
+  }
+</script>
+<style>
+  :root {
+    --pele-bg: #ffffff;
+    --pele-fg: #222222;
+    --pele-muted: #6f6e69;
+    --pele-line: #555555;
+    --pele-surface: #f6f6f6;
+    --pele-surface-alt: #ececec;
+    --pele-border: #cccccc;
+  }
+  .pele-wrap { width: 100%; margin: 10px 0 26px 0; }
+  .main-container { width: 96% !important; max-width: 1500px !important; }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var blocks = Array.prototype.slice.call(document.querySelectorAll("pre.mermaid"));
+    blocks.forEach(function (el) {
+      var src = el.textContent;
+      var box = document.createElement("div");
+      box.className = "pele-wrap";
+      el.parentNode.replaceChild(box, el);
+      try {
+        pele.mount(box, src, {
+          zoom: true,
+          fontFamily: "Arial, Helvetica, sans-serif",
+          fontSize: 15
+        });
+      } catch (err) {
+        box.textContent = "Diagram error: " + (err && err.message ? err.message : String(err));
+      }
+    });
+  });
+</script>

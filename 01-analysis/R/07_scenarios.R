@@ -18,6 +18,8 @@
 #   cells/<id>.csv   cell summary per catchment (both frameworks)
 #   cells_all.csv    combined cell summary
 #   fallback.csv     fraction of scenarios without pool support
+#   members/<id>.rds member-level vulnerability classes, one row per
+#                    framework x cell x parameter set (SAVE_SCENARIO_SETS)
 # =============================================================================
 
 if (!exists("PROJ") || !exists("require_pkgs", mode = "function")) {
@@ -37,8 +39,25 @@ pset_dir <- file.path(DIR_CAL, "psets")
 ids <- intersect(meta$gauge_id, unique(kg_base$gauge_id))
 ids <- ids[file.exists(file.path(pset_dir, paste0(ids, "_behav.csv")))]
 
+# Optional catchment filter for smoke tests (same variables as the other stages).
+if (nzchar(Sys.getenv("TSFT_CATCHMENTS"))) {
+  ids <- trimws(strsplit(Sys.getenv("TSFT_CATCHMENTS"), ",")[[1]])
+}
+if (nzchar(Sys.getenv("TSFT_NCATCH"))) {
+  ids <- utils::head(ids, as.integer(Sys.getenv("TSFT_NCATCH")))
+}
+
 dir.create(file.path(DIR_SCEN, "cells"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path(DIR_SCEN, "members"), recursive = TRUE, showWarnings = FALSE)
+# A catchment is done only when everything the downstream stages need exists.
+# With SAVE_SCENARIO_SETS on, the member-level classes are required for the
+# parameter band in 08_thresholds.R, so a catchment with a cell summary but no
+# member file is re-run.
 done <- sub("\\.csv$", "", list.files(file.path(DIR_SCEN, "cells")))
+if (isTRUE(SAVE_SCENARIO_SETS)) {
+  done <- intersect(done, sub("\\.rds$", "",
+                              list.files(file.path(DIR_SCEN, "members"))))
+}
 ids <- setdiff(ids, done)
 msg("scenario simulation for ", length(ids), " catchments")
 
@@ -94,6 +113,7 @@ run_one <- function(id) {
   }
 
   rows <- list()
+  mem <- list()
   for (i in seq_len(nrow(scen))) {
     dp <- scen$dp[i]; dt <- scen$dt[i]; target <- scen$class[i]
     P    <- f$P * dp
@@ -141,14 +161,33 @@ run_one <- function(id) {
                                                       na.rm = TRUE, names = FALSE)
         out[[paste0("p3_", key)]] <- mean(cls[[k]] == 3, na.rm = TRUE)
       }
-      out
+      list(out = out, cls = cls)
     }
-    rows[[length(rows) + 1]] <- one(ind_spf, "SPF")
-    rows[[length(rows) + 1]] <- one(ind_cz, "CZIPEF")
+    o_spf <- one(ind_spf, "SPF")
+    o_cz  <- one(ind_cz, "CZIPEF")
+    rows[[length(rows) + 1]] <- o_spf$out
+    rows[[length(rows) + 1]] <- o_cz$out
+
+    # Member-level classes. One row per (framework, cell, member) with the class
+    # of each indicator, so downstream stages can resample parameter sets
+    # instead of resampling the cell means.
+    if (isTRUE(SAVE_SCENARIO_SETS)) {
+      for (o in list(o_spf, o_cz)) {
+        mem[[length(mem) + 1]] <- data.table::data.table(
+          gauge_id = id, framework = o$out$framework, dp = dp, dt = dt,
+          member = seq_len(nrow(o$cls)),
+          MAR = o$cls[["MAR"]], LFI = o$cls[["LFI"]], MAMF = o$cls[["MAMF"]]
+        )
+      }
+    }
   }
 
   out <- data.table::rbindlist(rows)
   data.table::fwrite(out, file.path(DIR_SCEN, "cells", paste0(id, ".csv")))
+  if (isTRUE(SAVE_SCENARIO_SETS) && length(mem)) {
+    saveRDS(data.table::rbindlist(mem),
+            file.path(DIR_SCEN, "members", paste0(id, ".rds")))
+  }
   msg(id, " done (fallback scenarios: ", sum(out$fallback & out$framework == "CZIPEF"), ")")
   out
 }

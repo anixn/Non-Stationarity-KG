@@ -10,7 +10,9 @@
 # Bootstrap intervals come from binomial resampling of the 121 cells.
 #
 # Outputs (02-outputs/revision/thresholds/):
-#   thresholds.csv      per catchment x framework x indicator
+#   thresholds.csv      per catchment x framework x indicator, with the
+#                       binomial interval (p_lo/p_hi) and the parameter-set
+#                       band (p_lo_par/p_hi_par)
 #   comparison.csv      per catchment x indicator, SPF vs CZIPEF
 #   decomposition.csv   counts / tests
 # Tables:
@@ -32,12 +34,21 @@ cells <- as.data.frame(cells)
 indicators <- tolower(INDICATORS)
 
 # ---- Per-catchment thresholds ----------------------------------------------
-calc_one <- function(d, ind, B = 300) {
+calc_one <- function(d, ind, B = 300, mm = NULL) {
   col <- paste0("p3_", ind)
   pv <- data.frame(dp = d$dp, dt = d$dt, p3 = d[[col]], n = d$n)
   iso <- threshold_isotonic(pv)
   logi <- threshold_logistic(pv)
   bt <- threshold_boot_cells(pv, B = B)
+  # Parameter band: resample the member parameter sets, not the cell means.
+  mem <- align_members(pv, mm)
+  band <- threshold_band_members(pv, mem, B = B)
+  # Share of cells where the parameter sets disagree on the class: the direct
+  # measure of how much the class depends on which sets were drawn.
+  frac_mixed <- if (is.null(mem)) NA_real_ else {
+    k <- rowSums(mem == 3, na.rm = TRUE)
+    mean(k > 0 & k < ncol(mem))
+  }
   data.frame(
     p_thr_iso = unname(iso["p_thr"]),
     dt_thr_iso = unname(iso["dt_thr"]),
@@ -45,6 +56,9 @@ calc_one <- function(d, ind, B = 300) {
     dt_thr_logit = unname(logi["dt_thr"]),
     p_lo = bt["5%", "p_thr"], p_hi = bt["95%", "p_thr"],
     dt_lo = bt["5%", "dt_thr"], dt_hi = bt["95%", "dt_thr"],
+    p_lo_par = unname(band["p_lo"]), p_hi_par = unname(band["p_hi"]),
+    band_width = unname(band["p_hi"] - band["p_lo"]),
+    frac_mixed = frac_mixed,
     n_cells = nrow(pv),
     identifiable = is.finite(iso["p_thr"])
   )
@@ -58,12 +72,15 @@ for (id in keys) {
   # This mirrors the original exclusion of unsupported climate classes and
   # prevents fallback cells from diluting the CZIPEF signal.
   keep_key <- paste(cz$dp, cz$dt)[!cz$fallback]
+  mfile <- file.path(DIR_SCEN, "members", paste0(id, ".rds"))
+  members <- if (file.exists(mfile)) readRDS(mfile) else NULL
   for (fw in c("SPF", "CZIPEF")) {
     d <- cells[cells$gauge_id == id & cells$framework == fw, , drop = FALSE]
     d <- d[paste(d$dp, d$dt) %in% keep_key, , drop = FALSE]
     if (nrow(d) < 20) next
     for (ind in indicators) {
-      val <- tryCatch(calc_one(d, ind), error = function(e) NULL)
+      mm <- member_matrix(members, fw, toupper(ind))
+      val <- tryCatch(calc_one(d, ind, mm = mm), error = function(e) NULL)
       if (is.null(val)) next
       thr[[length(thr) + 1]] <- cbind(
         data.frame(gauge_id = id, framework = fw, indicator = ind,
@@ -81,9 +98,11 @@ write_out(thr, file.path(DIR_THR, "thresholds.csv"))
 base <- merge(
   thr[thr$framework == "SPF", c("gauge_id", "indicator", "p_thr_iso", "dt_thr_iso",
                                 "p_lo", "p_hi", "dt_lo", "dt_hi",
+                                "p_lo_par", "p_hi_par", "band_width", "frac_mixed",
                                 "n_cells_used", "fallback_frac")],
   thr[thr$framework == "CZIPEF", c("gauge_id", "indicator", "p_thr_iso", "dt_thr_iso",
-                                   "p_lo", "p_hi", "dt_lo", "dt_hi")],
+                                   "p_lo", "p_hi", "dt_lo", "dt_hi",
+                                   "p_lo_par", "p_hi_par", "band_width", "frac_mixed")],
   by = c("gauge_id", "indicator"), suffixes = c("_spf", "_czip")
 )
 base$d_p  <- base$p_thr_iso_czip - base$p_thr_iso_spf

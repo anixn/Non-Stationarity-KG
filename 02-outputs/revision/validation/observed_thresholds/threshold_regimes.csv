@@ -1,0 +1,4 @@
+"regime","n","frac_changed_min","frac_changed_max","bias_spf","bias_czip","delta_bias","mae_spf","mae_czip","pct_czip_closer","split_rule"
+"all",95,0,0.9091,0.0756,0.0461,0.0295,0.0931,0.1039,30.5,"frac_changed >= median (0.5455)"
+"high exposure",53,0.5455,0.9091,0.1173,0.0764,0.0409,0.1253,0.1339,37.7,"frac_changed >= median (0.5455)"
+"low exposure",42,0,0.5372,0.0231,0.0079,0.0151,0.0525,0.0661,21.4,"frac_changed >= median (0.5455)"

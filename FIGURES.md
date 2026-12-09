@@ -20,10 +20,10 @@ SVG-derived and are scaled down by the manuscript, so their native sizes are lar
 | 2 | `fig3_framework` | conceptual | `figure-spec/fig3_framework.svg` (from `.mmd`) | `figure-spec/fig3_framework.mmd` | 288.2 × 195.1 | final, 2026-11-28 |
 | 3 | `fig4_hbv` | conceptual | `figure-spec/fig4_hbv.svg` | `figure-spec/fig4_hbv.mmd` | 412.4 × 293.2 | final, 2026-11-28 |
 | 4 | `fig5_calibration` | conceptual | `figure-spec/fig5_calibration.svg` | `figure-spec/fig5_calibration.mmd` | 221.2 × 256.5 | final, 2026-11-28 |
-| 5 | `fig6_cart_crosscheck` | conceptual | `figure-spec/fig6_cart_crosscheck.svg` | `figure-spec/fig6_cart_crosscheck.mmd` | 280.5 × 282.2 | final, 2026-11-28 |
+| 5 | `fig6_cart_crosscheck` | conceptual | `figure-spec/fig6_cart_crosscheck.svg` | `figure-spec/fig6_cart_crosscheck.mmd` | 280.5 × 282.2 | final, 2026-12-09 — estimator label corrected, parameter band added |
 | 6 | `fig7_kg_parameter` | conceptual | `figure-spec/fig7_kg_parameter.svg` | `figure-spec/fig7_kg_parameter.mmd` | 287.2 × 240.6 | final, 2026-11-28 |
 | 7 | `F4b_kg_delta_change_map` | map (12 panels) | `10_figures.R` | `02-outputs/revision/kg/kg_map_levels.csv` | 159.8 × 124.9 | final, 2026-12-07 — **exception, see below** |
-| 8 | `F14_prevalence_surface` | mixed (2 maps + 2 CART panels) | `10_figures.R` | `02-outputs/revision/scenarios/cells_all.csv`, `02-outputs/revision/figures/F14_cart_members.csv` | 159.8 × 164.7 | final, 2026-12-07 |
+| 8 | `F14_prevalence_surface` | mixed (2 maps + 2 CART panels) | `10_figures.R` | `02-outputs/revision/scenarios/cells_all.csv`, `02-outputs/revision/figures/F14_cart_members.csv` | 159.8 × 164.7 | final, 2026-12-09 — CART panel titles state the two predictors |
 | 9 | `F8b_threshold_map` | map (2 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv`, `02-outputs/revision/kg/kg_baseline.csv` | 159.8 × 87.8 | final, 2026-12-07 |
 | 10 | `F8_threshold_scatter` | data (3 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv` | 159.8 × 67.7 | final, 2026-12-07 |
 | 11 | `F9_threshold_difference_map` | map (3 panels) | `10_figures.R` | `02-outputs/revision/thresholds/comparison.csv`, `02-outputs/revision/kg/kg_baseline.csv` | 159.8 × 124.9 | final, 2026-12-07 |
@@ -68,6 +68,7 @@ and restate the scale bar at the central latitude.
 |---:|---|---|---|---|
 | E1 | Fig. 7 (`F4b_kg_delta_change_map`) | no scale bar; north arrow only, once in the top-left panel | author's instruction, 2026-12-07; the figure is a categorical class map whose reading does not depend on distance, and a bar at this panel size competes with the panel frame | 2026-12-07 |
 | E2 | all maps | no projected CRS (geographic coordinates, latitude-corrected aspect) | point-symbol maps; no areal measurement | 2026-12-07 |
+| E3 | Fig. 5 (`fig6_cart_crosscheck`) | the SVG text was patched in place and re-rendered with `rsvg`; `pele` is not installed on the analysis machine | the `.mmd` remains the canonical source and carries the same wording; re-render from pele when available | 2026-12-09 |
 
 E1 is the exception to F9's "every map MUST include a north arrow and a segmented scale bar".
 If a reviewer or the journal requires the bar, `map_scale_bar(facets = ...)` in `10_figures.R`

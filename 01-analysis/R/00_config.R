@@ -52,11 +52,19 @@ env_num <- function(name, default) {
 
 # ---- External data ----------------------------------------------------------
 # CAMELS-US daily forcing and streamflow (Caravan formatting, mm/day).
-CARAVAN_TS       <- "D:/OneDrive/Research/Datasets/Caravan_B/timeseries/camels"
+# The defaults point at the OneDrive mirror used for the production run; set the
+# TSFT_CARAVAN_* variables when the data live elsewhere (for example a newer
+# Caravan release). The forcing version matters: a different release changes
+# every simulated value, so a re-run against another release is a new analysis,
+# not a reproduction.
+CARAVAN_TS       <- Sys.getenv("TSFT_CARAVAN_TS",
+  unset = "D:/OneDrive/Research/Datasets/Caravan_B/timeseries/camels")
 # Caravan climatic attributes (p_mean, pet_mean, aridity, frac_snow, ...).
-CARAVAN_ATTR_CLIM <- "D:/OneDrive/Research/Datasets/Caravan_B/attributes/camels/attributes_caravan_camels.csv"
+CARAVAN_ATTR_CLIM <- Sys.getenv("TSFT_CARAVAN_ATTR_CLIM",
+  unset = "D:/OneDrive/Research/Datasets/Caravan_B/attributes/camels/attributes_caravan_camels.csv")
 # HydroATLAS physiographic attributes (slope, elevation, land cover, soil, ...).
-CARAVAN_ATTR_HYDRO <- "D:/OneDrive/Research/Datasets/Caravan_B/attributes/camels/attributes_hydroatlas_camels.xlsx"
+CARAVAN_ATTR_HYDRO <- Sys.getenv("TSFT_CARAVAN_ATTR_HYDRO",
+  unset = "D:/OneDrive/Research/Datasets/Caravan_B/attributes/camels/attributes_hydroatlas_camels.xlsx")
 
 # Catchment list produced by the 1-degree grid selection (Step01).
 CATCHMENT_LIST <- file.path(DIR_DATA, "US_Cat_30_1Deg.csv")
@@ -130,9 +138,13 @@ MAX_FALLBACK <- 0.10
 # Number of parameter sets used for each scenario ensemble.
 N_ENSEMBLE <- 50
 
-# Keep the full per-set scenario output? FALSE stores only the cell summary
-# (enough for thresholds and figures) and keeps the output folder small.
-SAVE_SCENARIO_SETS <- FALSE
+# Keep the member-level scenario classes? TRUE writes members/<id>.rds, the
+# per-parameter-set vulnerability classes. The threshold itself does not need
+# them, but the parameter band in 08_thresholds.R does: the band resamples
+# parameter sets and recomputes the threshold, which is the only way to report
+# how much the threshold depends on which behavioural sets were drawn. Setting
+# this FALSE suppresses the band.
+SAVE_SCENARIO_SETS <- TRUE
 
 # Also diagnose the old KDE resampler? Slow in 12 dimensions; only needed for
 # the one-off methodological comparison.

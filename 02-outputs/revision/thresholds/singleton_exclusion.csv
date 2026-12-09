@@ -1,0 +1,4 @@
+"subset","n","n_changed","pct_changed","n_higher","n_lower","n_equal","slope","r2"
+"all paired",217,157,72.4,83,74,60,0.309,0.138
+"enters a singleton class",47,47,100,17,30,0,0.085,0.011
+"excludes singleton entrants",170,110,64.7,66,44,60,0.679,0.595
