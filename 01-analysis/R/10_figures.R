@@ -263,10 +263,15 @@ map_scale_bar <- function(lon = -125.0, lat = 26.0, total_km = 1000,
     ymin = lat, ymax = lat + 0.55,
     fill = rep(c("black", "white"), length.out = n_seg)
   )
+  div <- seq(0, total_km, by = total_km / n_seg)
+  # Label the ends only (0 and the total). Labelling every division collides at
+  # half-width panel sizes, because a 250 km step is only ~3.5 mm of print.
+  keep <- c(1, length(div))
   lb <- data.frame(
-    x = lon + (total_km / 2) / km_per_deg_lon,
+    x = lon + div[keep] / km_per_deg_lon,
     y = lat + 0.55 + 1.00,
-    label = paste0(total_km, " km")
+    label = c(as.character(div[keep][-length(keep)]),
+              paste0(div[keep][length(keep)], " km"))
   )
   if (!is.null(facets)) {
     for (nm in names(facets)) {
@@ -832,10 +837,14 @@ if (file.exists(cf) && file.exists(kgf)) {
                         levels = c("CZIPEF higher", "CZIPEF lower", "No change"))
 
   diff_map <- function(dd, ttl) {
-    ggplot2::ggplot(dd, ggplot2::aes(lon, lat, colour = direction)) +
+    ggplot2::ggplot(dd, ggplot2::aes(lon, lat, colour = direction,
+                                     shape = direction)) +
       map_base() +
-      ggplot2::geom_point(size = 1.5, alpha = 0.9) +
+      ggplot2::geom_point(size = 1.6, alpha = 0.9, stroke = 0.5) +
       ggplot2::scale_colour_manual(values = PAL_DIFF, name = NULL) +
+      ggplot2::scale_shape_manual(
+        values = c("CZIPEF higher" = 16, "CZIPEF lower" = 1,
+                   "No change" = 3), name = NULL) +
       ggplot2::coord_quickmap() +
       ggplot2::labs(x = "Longitude (\u00b0)", y = "Latitude (\u00b0)") +
       ggplot2::ggtitle(ttl) +

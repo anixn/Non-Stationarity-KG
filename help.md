@@ -3,7 +3,7 @@
 # Writing-Session Help — CZIPEF Revision 1
 
 > The one document to keep open while writing or revising the manuscript.
-> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (56 pp, buildable, zero unresolved citations).
+> Working manuscript: `03-writeup/Revision-1/latex-v2/manuscript.tex` → `manuscript.pdf` (55 pp, buildable, zero unresolved citations).
 > Every number below is traceable to a pipeline table in `latex-v2/tables/`.
 
 ---
@@ -102,7 +102,7 @@
 | 11 | Direction of difference, **3 panels** (MAR/LFI/MAMF), 2×2 layout | `02-outputs/revision/figures/F9_threshold_difference_map.pdf` | v003 29 Nov 2026 |
 | 12 | Parameter CDFs by KG class (12 classes; 4 step-like) | `02-outputs/revision/figures/F13_parameter_cdf.pdf` | v002 |
 | 13 | PRCC + Sobol for MAR, six representative catchments (grouped bars) | `02-outputs/revision/figures/F10_sensitivity.pdf` | v003 29 Nov 2026 |
-| S1–S10 | calibration, split-sample, drift, KG maps, variance partition, RF, LFI/MAMF sensitivity, uncertainty, identifiability | `02-outputs/revision/figures/F*.pdf` | v002 |
+| S1–S11 | calibration, split-sample, drift, KG maps, variance partition, RF, LFI/MAMF sensitivity, uncertainty, identifiability, parameter dependence (S11) | `02-outputs/revision/figures/F*.pdf` | v002 |
 
 | Table | Content |
 |---|---|

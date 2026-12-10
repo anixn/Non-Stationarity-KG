@@ -18,7 +18,11 @@ suppressPackageStartupMessages({
   library(patchwork)
 })
 
-PROJ <- "D:/Research/202505_Non_Stationarity_KG"
+PROJ <- Sys.getenv("TSFT_PROJ", unset = {
+  p <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  while (!dir.exists(file.path(p, "01-analysis")) && dirname(p) != p) p <- dirname(p)
+  p
+})
 DIR_OBS <- file.path(PROJ, "02-outputs/revision/validation/observed_thresholds")
 DIR_FIG <- file.path(PROJ, "02-outputs/revision/figures")
 

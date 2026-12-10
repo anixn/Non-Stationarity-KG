@@ -4,7 +4,7 @@
 # wrapper overrides them with the local dataset location.
 
 Sys.setenv(
-  TSFT_REV_DIR = "D:/Research/202505_Non_Stationarity_KG/02-outputs/revision_strict",
+  TSFT_REV_DIR = file.path(getwd(), "02-outputs", "revision_strict"),
   TSFT_KGE = "0.6",
   TSFT_PBIAS = "10",
   TSFT_MIN_SETS = "50"

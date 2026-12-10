@@ -5,12 +5,13 @@ suppressPackageStartupMessages({
   library(patchwork)
 })
 
-DIR_OBS <- "D:/Research/202505_Non_Stationarity_KG/02-outputs/revision/validation/observed_thresholds"
+PROJ <- Sys.getenv("TSFT_PROJ", unset = getwd())
+DIR_OBS <- file.path(PROJ, "02-outputs/revision/validation/observed_thresholds")
 sel <- read.csv(file.path(DIR_OBS, "variant_under_catchments.csv"),
                 stringsAsFactors = FALSE)
 thr <- read.csv(file.path(DIR_OBS, "variant_under_thresholds.csv"),
                 stringsAsFactors = FALSE)
-ref <- read.csv("D:/Research/202505_Non_Stationarity_KG/02-outputs/revision/thresholds/comparison.csv",
+ref <- read.csv(file.path(PROJ, "02-outputs/revision/thresholds/comparison.csv"),
                 stringsAsFactors = FALSE)
 ref <- ref[ref$indicator == "mar", c("gauge_id", "p_thr_iso_spf", "p_thr_iso_czip")]
 

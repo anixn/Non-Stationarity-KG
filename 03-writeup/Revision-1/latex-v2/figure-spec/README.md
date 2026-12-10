@@ -1,16 +1,20 @@
 # figure-spec — conceptual figure sources and theme notes
 
-This folder holds the **sources** for the five conceptual diagrams and the
+This folder holds the **sources** for the six conceptual diagrams and the
 typography notes for the data figures. It is not the figure register.
 
-| File | Purpose |
+File stems keep the order in which the diagrams were drawn, which is one
+ahead of the manuscript figure number for Figs. 2–6. Always cite the
+manuscript number when asking for a change.
+
+| File | Manuscript figure |
 |---|---|
-| `fig3_framework.mmd` + `.svg` | Fig. 3 — bottom-up vulnerability framework |
-| `fig4_hbv.mmd` + `.svg` | Fig. 4 — HBV structure with governing equations |
-| `fig5_calibration.mmd` + `.svg` | Fig. 5 — Monte-Carlo calibration loop |
-| `fig6_cart_crosscheck.mmd` + `.svg` | Fig. 6 — threshold estimation and CART cross-check |
-| `fig7_kg_parameter.mmd` + `.svg` | Fig. 7 — KG-conditioned parameter evolution (CZIPEF) |
-| `fig_validation_methodology.mmd` + `.svg` | Validation workflow (post-manuscript validation figure) |
+| `fig3_framework.mmd` + `.svg` | Fig. 2 — bottom-up vulnerability framework |
+| `fig4_hbv.mmd` + `.svg` | Fig. 3 — HBV structure with governing equations |
+| `fig5_calibration.mmd` + `.svg` | Fig. 4 — Monte-Carlo calibration loop |
+| `fig6_cart_crosscheck.mmd` + `.svg` | Fig. 5 — threshold estimation and CART cross-check |
+| `fig7_kg_parameter.mmd` + `.svg` | Fig. 6 — KG-conditioned parameter evolution (CZIPEF) |
+| `fig_validation_methodology.mmd` + `.svg` | Fig. 14 — validation workflow |
 | `TYPOGRAPHY_SPEC.md` | Font, size and geometry rules for the ggplot2 data figures |
 
 **The live figure register is `FIGURES.md` at the repository root** — it maps
@@ -41,7 +45,7 @@ rsvg::rsvg_pdf("fig3_framework.svg", "../../../../02-outputs/revision/figures/fi
 rsvg::rsvg_png("fig3_framework.svg", "../../../../02-outputs/revision/figures/fig3_framework.png", width = 2200)
 ```
 
-4. Update the Fig. 3–7 rows in the root `FIGURES.md` (status/version/date).
+4. Update the Fig. 2–6 rows in the root `FIGURES.md` (status/version/date).
 
 Palette: scenario/forcing cream `#fdf6e3` / `#a6611a`; model/engineering blue
 `#e8f1fa` / `#1f4e79`; parameter/output green `#eaf5ea` / `#2e6b2e`; decision

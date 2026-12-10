@@ -14,8 +14,20 @@
 
 # ---- Project root -----------------------------------------------------------
 # Override with the environment variable TSFT_PROJ if the project moves.
-PROJ <- Sys.getenv("TSFT_PROJ",
-                   unset = "D:/Research/202505_Non_Stationarity_KG")
+# Otherwise the root is the nearest parent of the working directory that holds
+# 01-analysis/, so the documented "run from the project root" command works
+# without editing this file.
+find_proj <- function(start = getwd()) {
+  p <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  for (i in 1:8) {
+    if (dir.exists(file.path(p, "01-analysis"))) return(p)
+    parent <- dirname(p)
+    if (identical(parent, p)) break
+    p <- parent
+  }
+  normalizePath(start, winslash = "/", mustWork = FALSE)
+}
+PROJ <- Sys.getenv("TSFT_PROJ", unset = find_proj())
 
 DIR_ANALYSIS <- file.path(PROJ, "01-analysis")
 DIR_DATA     <- file.path(DIR_ANALYSIS, "data")

@@ -30,7 +30,7 @@ register: [`FIGURES.md`](FIGURES.md).
 ├───📁 03-writeup
 │   ├───📁 Revision-1         ← manuscript, review docs, notes, bibliography, LaTeX build
 │   │   ├───📁 latex-v2       ← ★ current build: real BibTeX, prior-art update,
-│   │   │   │                     synced captions (manuscript.pdf, 56 pp)
+│   │   │   │                     synced captions (manuscript.pdf, 55 pp)
 │   │   │   │   ├───📁 figure-spec ← conceptual .mmd/.svg sources + TYPOGRAPHY_SPEC
 │   │   │   │   └───📁 tables      ← booktabs sources for the result tables
 │   │   ├───📁 manuscript     ← R1 docx, Tables-R1, SI figures, cover letter
@@ -40,7 +40,7 @@ register: [`FIGURES.md`](FIGURES.md).
 │   ├───📁 prior-art          ← WOS search corpus + literature-gap notes
 │   └───📝 …
 │
-├───📝 FIGURES.md             ← ★ figure register (16 main + 10 SI, exceptions)
+├───📝 FIGURES.md             ← ★ figure register (16 main + 11 SI, exceptions)
 ├───📝 PROJECT_STATUS.md      ← standing status + session history (toolkit template)
 ├───📝 readme.md              ← this file
 ├───📝 help.md                ← ★ writing-session help (keypoints, cheat-sheet, figure map)

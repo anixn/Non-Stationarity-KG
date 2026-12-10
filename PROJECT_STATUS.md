@@ -7,7 +7,7 @@
 **Last updated:** 2026-12-10\
 **Overall status:** Manuscript preparation (analysis complete)\
 **Current stage:** Revision 1 audited against the standards; six defects fixed; maps and both builds regenerated 2026-12-07\
-**Last working session:** 20261207
+**Last working session:** 20261210
 
 ---
 
@@ -53,8 +53,8 @@ A full simple-language brief is in [`help.md`](help.md).
 | Data preparation | Completed | 1° selection list, forcing units corrected (PET conversion), documented in the pipeline README |
 | Analysis and modelling | Completed | Production run 19–20 Nov 2026; 222 of 332 catchments pass; stages 02–09 zero failures |
 | Validation and uncertainty | Completed | Split-sample both directions, moving-window drift, prevalence-crossing + logistic thresholds with CART cross-check, binomial bootstrap and a parameter-set band, PRCC/Sobol |
-| Figures and tables | Completed | Tables 3–12 and S1 auto-generated; all 19 data figures rebuilt 2026-12-07; 16 main + 10 SI figures included as vector PDFs; register in `FIGURES.md` |
-| Manuscript | In progress | latex-v2 rebuilt 2026-12-10 (56 pp clean, 59 pp tracked, zero unresolved citations, zero float warnings); remaining: journal-style bibliography, cover letter, optional PET robustness run, 16 open audit warnings |
+| Figures and tables | Completed | Tables 3–12 and S1 auto-generated; all 19 data figures rebuilt 2026-12-10; 16 main + 11 SI figures included as vector PDFs; register in `FIGURES.md` |
+| Manuscript | In progress | latex-v2 rebuilt 2026-12-10 (55 pp clean, 61 pp tracked, zero unresolved citations, zero float warnings); the 16 open audit warnings were worked through on 2026-12-10, leaving three judgement calls; remaining: journal-style bibliography, cover letter, optional PET robustness run |
 
 ## 4. Data and resources
 
@@ -122,13 +122,36 @@ tables in `02-outputs/revision/tables/` (see the cheat-sheet in `help.md`).
 
 ## 7. Latest working session
 
-**Date:** 20261209–20261210\
-**Session objective:** Correct the parameter-set omission across the analysis: store member-level
-classes, add the parameter band and the difference band, audit every validation number, correct
-Figs. 5 and 8, and rebuild the manuscript.\
+**Date:** 20261210\
+**Session objective:** Work through the open audit warnings in the manuscript, close the two remaining figure-standard defects, add a glossary, and rebuild.\
 **Session outcome:** Completed
 
-### Work completed (2026-12-09/10)
+### Work completed (2026-12-10, second session)
+
+- Fixed the arithmetic and framework-labelling defects: the fallback sentence now states 17 paired catchments and 200 remaining, the singleton sentence states 47 paired catchments and 170 remaining, the retained-set range is 51–198, and the aridity correlations are labelled `under SPF`.
+- Completed the physiography list (ten of twelve parameters, only CFMAX and FC climate-dominated) in all four places, and replaced the incomplete ΔR² sentence with the full Table 10 account.
+- Replaced the unreproducible one-catchment-per-cell claim with the delivered fact (332 candidates in 268 occupied cells, 64 sharing a cell) in the text and the Fig. 1 caption.
+- Corrected the Table 6 caption, the Fig. 9 panel labels, the CZIPEF/SFP naming drift, two "Figure N" in-text references, and the diction flagged by W6.
+- Split the four longest sentences (Introduction state of the art, parameter separation, KDE and radiation definitions) and fixed the typo `descibed`.
+- Recorded the map projection (geographic coordinates, latitude-corrected aspect) in the Fig. 1, 7, 9 and 11 captions and in SI Figs. S4 and S5.
+- Fig. 11 now double-encodes direction by shape (filled, open, cross) as well as colour; the scale bar labels its two ends; the caption and body text were updated to match.
+- Created `03-writeup/Revision-1/GLOSSARY.md` (124 terms in eight sections) and `GLOSSARY.csv` (the same table for spreadsheet use).
+- Fixed `00_config.R` so the project root is found from the working directory instead of a stale absolute path; the documented run command now works after the repository move.
+- Rebuilt both PDFs: 55 pp clean, 61 pp tracked, zero errors, zero undefined references, zero overfull boxes. Regenerated all 19 data figures.
+
+### Files changed (2026-12-10, second session)
+
+| File | Change |
+|---|---|
+| `03-writeup/Revision-1/latex-v2/manuscript_body.tex` | 24 text and caption corrections |
+| `01-analysis/R/10_figures.R` | `map_scale_bar()` labels the ends; Fig. 11 shape encoding |
+| `01-analysis/R/00_config.R` | project root found from the working directory |
+| `02-outputs/revision/figures/*` | all data figures re-exported (maps and Fig. 11 changed) |
+| `03-writeup/Revision-1/GLOSSARY.md`, `GLOSSARY.csv` | new |
+| `FIGURES.md` | statuses, scale-bar note, exception E4 |
+| `03-writeup/Revision-1/latex-v2/manuscript.pdf`, `manuscript_trackchanges.pdf` | rebuilt |
+
+### Previous session (2026-12-09/10)
 
 - `07_scenarios.R` now writes `scenarios/members/<id>.rds` (framework × cell × parameter set ×
   indicator class), resumes from those files, and took 222 of 222 catchments across three runs.
@@ -405,24 +428,23 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
 |---|---|---|---|
 | High | Switch bibliography to the target journal's style | Submission formatting | Pending; needs target journal choice |
 | High | Copy the new vector figures and synced captions into the R1 docx (`Deshmukh_2025_KG_R1.docx`) if the docx is still the submission vehicle | Keep both manuscript formats consistent | Pending; PNG exports are ready in `02-outputs/revision/figures/` |
-| High | Add the SI caption and in-text reference for `F15_parameter_dependence`, and the band numbers in Results/Table 7 | Figure produced by `10_figures.R` but not yet registered or cited | Pending; needs the completed member run |
+| Medium | Add DOIs to the 87 bibliography entries that lack one (audit AM-23) | Bibliographic verification | Pending; publisher-dependent |
 | Medium | Cover letter draft from `help.md` §2 | Submission requirement | Pending |
 | Medium | Optional Hamon-PET robustness run | Reviewer-flagged robustness check | Pending; separate full run (~1 day compute) |
+| Low | Add the Step01 candidate-selection script so the 332 list is reproducible (audit AM-20) | Reproducibility | Pending; the text now states the delivered cell counts honestly |
 | Low | Re-render a conceptual diagram only if its `.mmd` source changes | Keep the SVG/PDF/PNG in sync | Current |
-| Low | Review the 16 open warnings in `03-writeup/Revision-1/AUDIT-manuscript-2026-12-07.md` | Manuscript polish; none affects the conclusions | Pending; author's call |
+| Low | Review the remaining WARN items in `03-writeup/Revision-1/AUDIT-manuscript-2026-12-07.md` | Manuscript polish; none affects the conclusions | 13 of 16 closed on 2026-12-10; AM-18 (sentence length) and AM-23 (DOIs) remain judgement calls |
 
 ## 9. Next recommended steps
 
-1. Confirm the submission vehicle (docx vs latex-v2 PDF) and mirror the
-   2026-11-27 figure/caption updates into it.
-2. Finish the parameter-band re-run: `07_scenarios.R` (members), then
-   `08_thresholds.R`, `08b_difference_band.R`, then `10_figures.R`; write the
-   band numbers into Results and Table 7, regenerate `fig6_cart_crosscheck.svg`,
-   and re-audit.
-3. Choose the target journal; switch `apalike` to its bibliography style and
-   re-run the LaTeX build.
-4. Draft the cover letter from `help.md` §2 keypoints.
-5. Decide on the optional Hamon-PET robustness run before resubmission.
+1. Choose the target journal; switch `\bibliographystyle{apalike}` to its
+   style and re-run the LaTeX build.
+2. Confirm the submission vehicle (docx vs latex-v2 PDF) and mirror the
+   rebuilt figures and captions into it.
+3. Draft the cover letter from `help.md` §2 keypoints.
+4. Decide on the optional Hamon-PET robustness run before resubmission.
+5. Add the Step01 selection script if the 332-candidate list is to be
+   reproducible from scratch.
 
 ## 10. Important research decisions and limitations
 
@@ -477,6 +499,25 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
   is §11 of `02-outputs/revision/validation/VALIDATION_LOG.md`.
 - **Seeds:** `SEED <- 20251119` in `00_config.R`; per-catchment seeds derived
   deterministically (hash), so runs are reproducible.
+- **Candidate selection is reported as delivered** (2026-12-10). The 332
+  candidates occupy 268 distinct 1° cells and 64 share a cell with another
+  catchment, so the earlier "one catchment per cell" statement was wrong and
+  was replaced in the text and the Fig. 1 caption. The Step01 selection script
+  is still absent, so the list cannot be re-derived; this remains a
+  reproducibility limitation (audit AM-20).
+- **Map scale bar labels the ends only** (2026-12-10). Five labels collide at
+  half-width panel sizes, so the bar shows `0` and the total in km and keeps
+  four 250 km zebra segments; recorded as exception E4 in `FIGURES.md`.
+- **Fig. 11 double-encodes direction** (2026-12-10). Filled circles = CZIPEF
+  higher, open circles = lower, crosses = identical, with the red, blue and
+  grey palette repeated; the body text and caption match.
+- **Glossary added** (2026-12-10). `03-writeup/Revision-1/GLOSSARY.md` and
+  `GLOSSARY.csv` define 124 specialised terms as used in the paper. They are
+  reference aids and do not change any claim.
+- **Project root is discovered from the working directory** (2026-12-10).
+  `00_config.R` previously defaulted to a stale absolute path, so the documented
+  run command failed after the repository moved. The path is now found by
+  walking up from the working directory, and `TSFT_PROJ` still overrides it.
 
 ## 11. Reproducibility and execution
 
@@ -517,6 +558,22 @@ the colourblind-safe palette; the underlying results (83 higher / 74 lower /
   format is chosen.
 
 ## 13. Session history
+
+### 20261210 — Audit warnings closed; glossary added; figures and builds rebuilt
+
+- **Objective:** work through the open audit warnings, close the remaining figure-standard
+  defects, add a glossary, and rebuild.
+- **Work completed:** 24 text and caption corrections (arithmetic, physiography list, ΔR²
+  account, selection wording, aridity framework, Table 6 caption, map CRS, naming, diction);
+  four long sentences split; Fig. 11 direction double-encoded by shape; scale-bar ends
+  labelled; `GLOSSARY.md` + `GLOSSARY.csv` created (124 terms); config path fixed.
+- **Results:** no number or conclusion changed; the text no longer contradicts its own tables
+  or overstates the selection rule.
+- **Problems:** 13 of the 16 audit warnings are closed; AM-18 (sentence length, now mean 30.1
+  words) and AM-23 (DOIs) remain judgement calls, and the Step01 selection script is still
+  missing.
+- **Decisions:** see §10; scale-bar end labels recorded as exception E4.
+- **Next steps:** see §9.
 
 ### 20261207 — Manuscript audited; six FAILs fixed; maps and builds regenerated
 

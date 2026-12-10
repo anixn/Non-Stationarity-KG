@@ -7,7 +7,81 @@
 > method), `PROJECT_STATUS.md` (project state), `FIGURES.md` (figure register).
 
 **Project:** `202505_Non_Stationarity_KG` — Revision 1 of HYDROL72949
-**Last updated:** 2026-12-10 03:05
+**Last updated:** 2026-12-10 12:00
+
+---
+
+## 2026-12-10 12:00 — Audit warnings closed; glossary; maps and builds rebuilt
+
+**Command run:** `TSFT_STAGES=10 Rscript 01-analysis/R/run_all.R` (PowerShell:
+`$env:TSFT_STAGES="10"`), then `pdflatex`/`bibtex`/`pdflatex`/`pdflatex` for
+`manuscript.tex` and `manuscript_trackchanges.tex`.
+**Result:** Completed.
+**Inputs / configuration:** production outputs in `02-outputs/revision/`;
+`SEED 20251119` unchanged; the scenario, threshold and sensitivity outputs were
+read, not recomputed.
+
+### What ran
+
+Stage 10 only, to re-export every data figure after two changes to
+`10_figures.R`: the zebra scale bar now labels its ends (`0` and the total in
+km), and Fig. 11 encodes direction by marker shape as well as colour. Both
+manuscript wrappers were then rebuilt.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `03-writeup/Revision-1/latex-v2/manuscript_body.tex` | 24 corrections: fallback arithmetic (19 over threshold, 17 paired, 200 remain), singleton arithmetic (47 paired, 170 remain), set range 51–198, physiography list completed in four places, full ΔR² account, candidate-selection wording (332 candidates in 268 cells), aridity correlations labelled SPF, Table 6 caption, Fig. 9 panel labels, map CRS in six captions, Fig. 11 encoding text, naming and diction, four long sentences split, one typo |
+| `01-analysis/R/10_figures.R` | `map_scale_bar()` labels the ends; Fig. 11 shape encoding |
+| `01-analysis/R/00_config.R` | project root found from the working directory, not a stale absolute path |
+| `02-outputs/revision/figures/*` | all 19 data figures re-exported; the six maps and Fig. 11 changed |
+| `03-writeup/Revision-1/GLOSSARY.md`, `GLOSSARY.csv` | new: 124 terms in eight sections, CSV for spreadsheet use |
+| `FIGURES.md` | statuses updated; scale-bar note; exception E4 |
+| `manuscript.pdf`, `manuscript_trackchanges.pdf` | rebuilt, 55 pp and 61 pp |
+
+### Checks
+
+- `pdflatex`: 0 errors, 0 undefined references or citations, 0 overfull boxes,
+  0 em dashes in the clean PDF.
+- Text extraction of the clean PDF confirmed every new statement is present and
+  the superseded statements are gone (`0.52 to 0.99`, `leaves 199`,
+  `descibed`, `Figure 2`, `Figure 6`, `51 catchments that enter`).
+- Arithmetic re-derived from `scenarios/cells_all.csv`, `thresholds/comparison.csv`
+  and `tables/T6_climate_vs_physiography.csv`: 19 over-fallback (17 paired,
+  151 of 200 change), 47 paired catchments entering a singleton class (all
+  change, 17/30), 170 remaining (110 change, 66/44/60, slope 0.68, R² 0.60),
+  10 of 12 parameters physiography-dominated, ΔR² values as tabulated.
+- Figures inspected at 300 dpi: Fig. 1, 9 and 11 checked for label collision,
+  legend merge and marker legibility; the bar reads `0` to `1000 km` with four
+  zebra segments.
+- Run command verified from the repository root after the config change.
+
+### Exclusions / flags
+
+None. No scenario, threshold or sensitivity output was recomputed, and no
+catchment was added or removed.
+
+### Key results
+
+No scientific number changed. The manuscript now matches its tables on the
+fallback and singleton arithmetic, no longer claims an unreproducible
+one-catchment-per-cell selection, and records the map projection in every map
+caption.
+
+### Warnings / incomplete work
+
+- 13 of the 16 audit warnings are closed. AM-18 (sentence length, mean now 30.1
+  words) and AM-23 (87 bibliography entries without a DOI) remain judgement
+  calls; the Step01 selection script is still absent (AM-20).
+- R prints the known ggplot2 warnings for F1 (non-finite rows), F3 (missing
+  ribbon rows) and the `geom_smooth` formula notice; none alters the data.
+
+### Next action
+
+Choose the target journal and switch `\bibliographystyle{apalike}` to its
+style, then mirror the rebuilt figures and captions into the R1 docx if the
+docx is still the submission vehicle.
 
 ---
 

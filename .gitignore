@@ -9,6 +9,7 @@ Thumbs.db
 .Rproj.user/
 .Renviron
 *.Rcheck/
+Rplots.pdf
 
 # LaTeX intermediates anywhere in the writeup tree (compiled PDFs are kept)
 03-writeup/Revision-1/latex/**/*.aux

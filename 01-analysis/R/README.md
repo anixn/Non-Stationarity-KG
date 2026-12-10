@@ -27,7 +27,7 @@ $env:TSFT_STAGES="02"; Rscript 01-analysis/R/run_all.R
 $env:TSFT_CATCHMENTS="camels_01013500,camels_02371500"; Rscript 01-analysis/R/run_all.R
 
 # write a smoke test somewhere other than the production folder
-$env:TSFT_REV_DIR="D:/Research/202505_Non_Stationarity_KG/02-outputs/smoke"
+$env:TSFT_REV_DIR="02-outputs/smoke"
 ```
 
 ## Reproducing the parameter band (stages 07, 08, 08b, 10)

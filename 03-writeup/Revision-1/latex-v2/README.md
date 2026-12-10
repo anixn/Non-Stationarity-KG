@@ -29,8 +29,8 @@ pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-
 pdflatex -interaction=nonstopmode -output-directory=03-writeup/Revision-1/latex-v2 03-writeup/Revision-1/latex-v2/manuscript_trackchanges.tex
 ```
 
-Outputs: `manuscript.pdf` (clean, 53 pp) and `manuscript_trackchanges.pdf`
-(tracked, 56 pp). The tracked build uses `\ins{}` (blue), `\del{}` (red
+Outputs: `manuscript.pdf` (clean, 55 pp) and `manuscript_trackchanges.pdf`
+(tracked, 61 pp). The tracked build uses `\ins{}` (blue), `\del{}` (red
 strikethrough), `\rep{new}{old}`, and `\delcite{}` (red citation inside a
 deleted passage). All citations resolve; bibtex warnings are cosmetic (three
 entries have no `journal` field: IPCC report, rpart manual, Wilby & Dessai
@@ -49,7 +49,7 @@ chapter).
 | `figure-spec/` | conceptual `.mmd` + `.svg` sources and `TYPOGRAPHY_SPEC.md`; the live register is the repo-root `FIGURES.md` |
 
 All 26 figure includes read the vector PDFs directly from
-`02-outputs/revision/figures/` (main Figs. 1–16 and SI Figs. S1–S10). The
+`02-outputs/revision/figures/` (main Figs. 1–16 and SI Figs. S1–S11). The
 old `media/media/` and `si/` copies were removed on 2026-11-28 so there is
 one figure source, not three.
 
