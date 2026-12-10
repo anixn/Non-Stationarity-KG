@@ -187,7 +187,7 @@ sentences; equation 6 remains only because the rejected KDE is named.
 
 **Response.** We added the temporal calibration experiment the reviewer asked for
 (“catchment parameters update with 30 years of data”): 10-year moving-window
-recalibration and a differential split-sample test. We also toned down the “new
+recalibration and a forward and reverse split-sample test. We also toned down the “new
 paradigm” language to “a first step toward climate-zone-informed parameter
 evolution”, added an explicit limitations paragraph (climate is not the only
 control; synthetic scenarios; HBV structure; resampling caveats), and removed the
