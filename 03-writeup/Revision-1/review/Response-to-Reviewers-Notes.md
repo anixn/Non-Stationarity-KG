@@ -35,11 +35,12 @@ importance); Table 6. Script `05_parameter_controls.R`.
 
 ### 2. “Real-world validation is missing; only modelling experiments”
 
-**Response.** We added the temporal validation that was missing: (i) a
-differential split-sample test (calibrate 1981–1995, validate 1996–2010, and the
-reverse); (ii) 10-year moving-window recalibration with a 5-year stride;
-(iii) a parameter-drift analysis across windows. We also report the distribution
-of KGE/NSE/PBIAS for every catchment.
+**Response.** We added the temporal validation that was missing: (i) a forward
+and reverse split-sample test (calibrate 1981–1995, validate 1996–2010, and the
+reverse; this is a temporal split, not a wet-versus-dry differential split, and
+the revised text now says so); (ii) 10-year moving-window recalibration with a
+5-year stride; (iii) a parameter-drift analysis across windows. We also report
+the distribution of KGE/NSE/PBIAS for every catchment.
 
 **Result.** Forward split: median KGE 0.582 in calibration, 0.574 in validation
 (ΔKGE = −0.026); reverse split: 0.593 → 0.550 (ΔKGE = −0.045). 69.8% (forward)
@@ -101,7 +102,7 @@ changes in 16–30% of catchments at +1.5 °C and 50–58% at +4 °C.
 calibration, behavioural sets, scenarios + KG, pooling + resampling, indicators +
 vulnerability, threshold estimation, sensitivity. The old generic workflow
 flowcharts are reduced to a compact framework diagram plus the HBV schematic, and
-the estimator (isotonic crossing of the prevalence curve at 0.5; logistic model
+the estimator (crossing of the marginal prevalence curve at 0.5; logistic model
 on ΔP × ΔT) is now the method, with CART demoted to an independent cross-check.
 
 ---

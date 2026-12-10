@@ -26,11 +26,11 @@
 | 5 | P50 | “a minimum of fifty” → “the **200 best-ranked** behavioural parameter sets per catchment” |
 | 6 | P63 | **10,000 LHS sets, KGE ≥ 0.5, \|PBIAS\| ≤ 25%, NSE reported but not used to screen, 200 sets retained, catchments with < 50 excluded**; calibration 1981–2010 with two-year warm-up; split-sample and moving-window validation |
 | 7 | P64 | Class boundaries (Class 1 ≤ 25%, Class 2 25–50%, Class 3 > 50%); **LFI** and **MAMF** with their vulnerability directions; MAR as the primary indicator |
-| 8 | P65 | “CART is the estimator” → **isotonic + logistic prevalence estimators**, CART only as an independent cross-check |
+| 8 | P65 | “CART is the estimator” → **prevalence-crossing + logistic estimators**, CART only as an independent cross-check |
 | 9 | P66 | CART paragraph now explicitly a cross-check |
 | 10 | P80 | “304 catchments / fifty sets” → “analysed catchments / retained behavioural sets” |
 | 11 | P81 | KDE-as-resampler → **Gaussian copula** (empirical marginals, rank correlation, bounded) |
-| 12 | P83 | copula resampling and **isotonic/logistic thresholds per catchment, framework and indicator** |
+| 12 | P83 | copula resampling and **prevalence-crossing/logistic thresholds per catchment, framework and indicator** |
 | 13 | P86 | observed decadal reclassification; **fallback flag** rule instead of the ET “>10% exclusion” |
 | 14 | P130 | removed “first framework / death of stationarity / sets a new standard”; reframed as a transparent first step |
 | 15 | P131 | KDE claim replaced by the copula-based resampler |
@@ -70,7 +70,7 @@ Removed stale numbers: “205”, “304”, “116 / 89”, “56%”, “20% /
 
 ## C. Prose pass applied
 
-- **P65/P66** — the estimator (isotonic crossing at 0.5 on the marginal
+- **P65/P66** — the estimator (prevalence crossing at 0.5 on the marginal
   prevalence curve, logistic model on ΔP × ΔT) is the method; CART is an
   independent cross-check illustrated in Fig. 6.
 - **P81** — KDE kept only as the rejected alternative (equation 6 still defines
